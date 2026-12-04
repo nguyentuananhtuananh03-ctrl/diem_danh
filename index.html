@@ -1,498 +1,835 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cloud phonemod - Get Script Key</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Điểm Danh Hàng Ngày — Attendance Task Portal</title>
   <style>
     :root {
-      --bg-color: #fcfbf7;
-      --card-bg: #ffffff;
-      --text-main: #333333;
-      --text-muted: #666666;
-      --accent-yellow: #f59e0b;
-      --primary-green: #10b981;
-      --border-color: #e5e7eb;
+      --bg-page: #f2f4f7;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-hover: #f1f5f9;
+      --text-main: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --success-border: #86efac;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --shadow-card: 0 12px 32px -8px rgba(15, 23, 42, 0.08), 0 4px 12px -4px rgba(15, 23, 42, 0.04);
+      --shadow-float: 0 20px 44px -10px rgba(15, 23, 42, 0.22), 0 8px 18px -6px rgba(15, 23, 42, 0.1);
+      --radius-xl: 24px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-full: 999px;
+      --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
     body {
-      background-color: var(--bg-color);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
       color: var(--text-main);
+      min-height: 100dvh;
       display: flex;
+      flex-direction: column;
+      align-items: center;
       justify-content: center;
-      padding: 20px 12px;
-      min-height: 100vh;
+      padding: 20px 14px 40px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .container {
+    .portal-shell {
       width: 100%;
-      max-width: 480px;
+      max-width: 540px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 20px;
+      gap: 14px;
     }
 
-    .brand-header {
+    /* Main Card */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(226, 232, 240, 0.85);
+      padding: 26px 22px;
+      transition: var(--transition);
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 32px 28px;
+      }
+    }
+
+    /* Header & Progress */
+    .header-top {
       display: flex;
-      flex-direction: column;
       align-items: center;
-      text-align: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
     }
 
-    .avatar-wrapper {
-      position: relative;
-      width: 120px;
-      height: 120px;
-      border-radius: 50%;
-      padding: 5px;
-      background: linear-gradient(135deg, #00f2fe, #f59e0b, #9333ea);
-      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
-    }
-
-    .avatar-img {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      object-fit: cover;
-      background: #000;
-    }
-
-    .brand-title {
-      font-size: 22px;
-      font-weight: 800;
-      margin-top: 14px;
-      color: #111827;
-      letter-spacing: -0.5px;
-      display: flex;
+    .badge-pill {
+      display: inline-flex;
       align-items: center;
       gap: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: var(--radius-full);
+      letter-spacing: 0.01em;
     }
 
-    .card {
-      background: var(--card-bg);
-      border-radius: 24px;
-      padding: 24px 20px;
+    .date-tag {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    @media (min-width: 640px) {
+      .title {
+        font-size: 29px;
+      }
+    }
+
+    .subtitle {
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+
+    /* Progress Box */
+    .progress-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 20px;
+    }
+
+    .progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 9px;
+    }
+
+    .progress-label {
+      color: var(--text-main);
+    }
+
+    .progress-pct {
+      color: var(--accent);
+    }
+
+    .progress-track {
       width: 100%;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb 0%, #16a34a 100%);
+      border-radius: var(--radius-full);
+      transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Task List */
+    .task-list {
       display: flex;
       flex-direction: column;
+      gap: 11px;
+      margin-bottom: 22px;
+    }
+
+    .task-item {
+      display: flex;
       align-items: center;
-      gap: 16px;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 13px 14px;
+      transition: var(--transition);
     }
 
-    .card-title {
-      font-size: 18px;
+    .task-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .task-item.is-running {
+      border-color: #93c5fd;
+      background: #f8fbff;
+    }
+
+    .task-item.is-done {
+      border-color: var(--success-border);
+      background: #f0fdf4;
+    }
+
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .task-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 17px;
       font-weight: 700;
-      color: var(--accent-yellow);
-      text-align: center;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
     }
 
-    .card-desc {
-      font-size: 13.5px;
+    .task-item.is-running .task-icon {
+      background: var(--accent-soft);
+      border-color: #bfdbfe;
+      color: var(--accent);
+    }
+
+    .task-item.is-done .task-icon {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+
+    .task-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .task-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .task-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .task-duration-pill {
+      font-size: 11.5px;
+      font-weight: 600;
       color: var(--text-muted);
-      text-align: center;
-      line-height: 1.4;
+      background: #e2e8f0;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
     }
 
-    .input-field {
-      width: 100%;
-      padding: 12px 16px;
-      border-radius: 14px;
-      border: 2px solid var(--border-color);
-      font-size: 14px;
-      outline: none;
-      transition: border-color 0.2s;
+    .task-status-text {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .input-field:focus {
-      border-color: var(--accent-yellow);
+    .task-item.is-running .task-status-text {
+      color: var(--accent);
+      font-weight: 600;
     }
 
+    .task-item.is-done .task-status-text {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    /* Buttons */
     .btn {
-      width: 100%;
-      padding: 13px;
-      border-radius: 14px;
       border: none;
-      font-weight: 700;
-      font-size: 14px;
       cursor: pointer;
-      text-align: center;
-      transition: transform 0.1s;
+      font-family: inherit;
+      font-weight: 700;
+      border-radius: var(--radius-md);
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      user-select: none;
+      touch-action: manipulation;
     }
 
     .btn:active {
       transform: scale(0.98);
     }
 
+    .btn-start {
+      padding: 9px 14px;
+      font-size: 13px;
+      background: var(--accent);
+      color: #ffffff;
+      white-space: nowrap;
+      flex-shrink: 0;
+      min-height: 38px;
+    }
+
+    .btn-start:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-start.running {
+      background: #dbeafe;
+      color: var(--accent);
+      cursor: default;
+    }
+
+    .btn-start.done {
+      background: var(--success-soft);
+      color: var(--success);
+      cursor: default;
+    }
+
     .btn-primary {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: white;
-      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
+      width: 100%;
+      padding: 15px 20px;
+      font-size: 15.5px;
+      background: var(--accent);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      box-shadow: 0 6px 18px -4px rgba(37, 99, 235, 0.38);
+    }
+
+    .btn-primary:hover:not(.locked) {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary.locked {
+      background: #cbd5e1;
+      color: #64748b;
+      box-shadow: none;
+      cursor: not-allowed;
     }
 
     .btn-secondary {
-      background: #f3f4f6;
-      color: #4b5563;
-    }
-
-    .btn-success {
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: white;
-      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
-    }
-
-    .script-select {
       width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 2px solid var(--accent-yellow);
-      background-color: #ffffff;
+      padding: 13px 18px;
+      font-size: 14.5px;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+    }
+
+    .helper-hint {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+
+    /* Secondary Info & Quick Actions Card below main card */
+    .secondary-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(226, 232, 240, 0.85);
+      box-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.05);
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .secondary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .secondary-row + .secondary-row {
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
       font-weight: 700;
-      color: #d97706;
-      font-size: 15px;
-      outline: none;
+      font-size: 13px;
       cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 6px;
+    }
+
+    .link-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    /* Success Screen */
+    .success-screen {
+      display: none;
       text-align: center;
     }
 
-    .hidden {
-      display: none !important;
+    .success-screen.active {
+      display: block;
+      animation: fadeSlideUp 0.35s ease;
     }
 
-    .math-box {
-      font-size: 18px;
-      font-weight: 700;
-      color: #111827;
-      margin-bottom: 6px;
+    .task-screen.hidden {
+      display: none;
     }
 
-    .timer-display {
-      font-size: 28px;
+    .success-icon-wrap {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      background: var(--success-soft);
+      color: var(--success);
+      display: grid;
+      place-items: center;
+      font-size: 32px;
       font-weight: 800;
-      color: var(--accent-yellow);
-      margin: 10px 0;
+      border: 2px solid var(--success-border);
     }
 
-    .key-box {
-      background: #f3f4f6;
-      padding: 12px;
-      border-radius: 10px;
-      font-family: monospace;
-      font-size: 12px;
-      word-break: break-all;
-      margin: 10px 0;
-      text-align: left;
-      max-height: 150px;
-      overflow-y: auto;
+    .success-badge {
+      display: inline-block;
+      background: var(--success-soft);
+      color: var(--success);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      margin-bottom: 10px;
+    }
+
+    .success-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+
+    .success-message-box {
+      background: #f0fdf4;
+      border: 1.5px solid var(--success-border);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #14532d;
+      margin-bottom: 22px;
+      line-height: 1.6;
+    }
+
+    /* Verification Loading Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .verify-modal {
       width: 100%;
+      max-width: 380px;
+      background: var(--bg-card);
+      border-radius: var(--radius-xl);
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: var(--shadow-float);
+    }
+
+    .spinner-ring {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      border: 4px solid #e2e8f0;
+      border-top-color: var(--accent);
+      animation: spin 0.85s linear infinite;
+    }
+
+    .spinner-ring.done {
+      border-color: var(--success-border);
+      border-top-color: var(--success);
+      background: var(--success-soft);
+      animation: none;
+      display: grid;
+      place-items: center;
+      color: var(--success);
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .verify-text {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 14px;
+    }
+
+    .verify-text.success {
+      color: var(--success);
+    }
+
+    .verify-bar {
+      width: 100%;
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .verify-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: var(--radius-full);
+      transition: width 2.6s ease, background-color 0.25s ease;
+    }
+
+    .verify-bar-fill.done {
+      width: 100%;
+      background: var(--success);
+    }
+
+    /* Floating Mini YouTube Pop-up */
+    .yt-popup {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      width: min(360px, calc(100vw - 32px));
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: 16px;
+      box-shadow: var(--shadow-float);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      z-index: 900;
+      display: none;
+    }
+
+    .yt-popup.open {
+      display: block;
+      animation: fadeSlideUp 0.25s ease;
+    }
+
+    .yt-popup-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #1e293b;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .yt-popup-header:active {
+      cursor: grabbing;
+    }
+
+    .yt-popup-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .yt-live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+      flex-shrink: 0;
+    }
+
+    .yt-popup-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .yt-popup-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .yt-ctrl-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s ease;
+    }
+
+    .yt-ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .yt-player-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000000;
+    }
+
+    .yt-popup.minimized .yt-player-wrap,
+    .yt-popup.minimized .yt-popup-footer {
+      display: none;
+    }
+
+    .yt-player-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .yt-popup-footer {
+      padding: 8px 12px;
+      font-size: 12px;
+      color: #cbd5e1;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .yt-timer-chip {
+      font-weight: 700;
+      color: #93c5fd;
+      white-space: nowrap;
+    }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(440px, calc(100vw - 28px));
+      z-index: 1200;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-float);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: toastIn 0.25s ease;
+    }
+
+    .toast.info {
+      border-left: 4px solid #3b82f6;
+    }
+
+    .toast.success {
+      border-left: 4px solid #22c55e;
+    }
+
+    .toast.warning {
+      border-left: 4px solid #f59e0b;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
 <body>
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-  <div class="container">
-    <div class="brand-header">
-      <div class="avatar-wrapper">
-        <!-- Đã cập nhật ảnh avatar mới trực tiếp vào đây -->
-        <img class="avatar-img" src="https://raw.githubusercontent.com/tuananh2122/photos/main/1000008103.png" alt="Cloud phonemod">
+  <main class="portal-shell">
+    <!-- Main Task Card -->
+    <section id="taskScreen" class="card task-screen" aria-label="Điểm Danh Hàng Ngày">
+      <div class="header-top">
+        <span class="badge-pill">● Attendance Task Portal</span>
+        <span id="todayDate" class="date-tag"></span>
       </div>
-      <h1 class="brand-title">Cloud phonemod <span>⚡</span></h1>
-    </div>
 
-    <!-- MÀN HÌNH 1: NHẬP KEY HOẶC CHỌN KIẾM KEY -->
-    <div id="screenLogin" class="card">
-      <div class="card-title">🔑 Nhập Key Sử Dụng</div>
-      <p class="card-desc">Bạn hãy nhập key hợp lệ (Key ngày hoặc Key vĩnh viễn) để mở khóa hệ thống.</p>
-      
-      <input type="text" id="keyInput" class="input-field" placeholder="Nhập Key của bạn vào đây...">
-      <button class="btn btn-primary" onclick="verifyKey()">Xác Nhận Key</button>
-      
-      <div style="width:100%; display: flex; gap: 10px; margin-top: 4px;">
-        <button class="btn btn-secondary" onclick="showScreen('screenGetMethod')">Kiếm Key</button>
+      <h1 class="title">Điểm Danh Hàng Ngày</h1>
+      <p class="subtitle">Hoàn thành 4 nhiệm vụ bên dưới để điểm danh</p>
+
+      <!-- Progress -->
+      <div class="progress-box">
+        <div class="progress-meta">
+          <span id="progressText" class="progress-label">Tiến trình: 0/4</span>
+          <span id="progressPercent" class="progress-pct">0%</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="progressBar">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
       </div>
-    </div>
 
-    <!-- MÀN HÌNH CHỌN SCRIPT (SAU KHI NHẬP KEY ĐÚNG) -->
-    <div id="screenScriptHub" class="card hidden">
-      <div class="card-title">📜 Chọn Script Của Bạn</div>
-      <p class="card-desc">Key hợp lệ! Hãy chọn script bạn muốn sử dụng bên dưới:</p>
-      
-      <select id="scriptSelector" class="script-select" onchange="updateSelectedScript()">
-        <option value="realkid_hub">Realkid Hub</option>
-        <option value="realkid_kaitun">Realkid Hub Kaitun</option>
-        <option value="teddy_hub">Teddy Hub</option>
-        <option value="teddy_kaitun">Teddyhub Kaitun</option>
-        <option value="quantum_onyx">Quantum Onyx</option>
-        <option value="bacon_hub">Bacon Hub</option>
-        <option value="steal_egg">Steal An Egg</option>
-        <option value="chilli_v7">Chilli Hub V7</option>
-        <option value="vxeze">Vxeze</option>
-        <option value="chullu">Chullu</option>
-        <option value="atras">Atras</option>
-        <option value="codium">Codium</option>
-        <option value="redz_hub">Redz Hub</option>
-        <option value="blue_x_hub">Blue X Hub</option>
-        <option value="chilli_v5">Chilli Hub V5</option>
-        <option value="lennon_hub">Lennon Hub</option>
-        <option value="miranda_kaitun">Miranda Hub Kaitun</option>
-      </select>
+      <!-- 4 Tasks -->
+      <div id="taskList" class="task-list"></div>
 
-      <div id="scriptCodeDisplay" class="key-box"></div>
-      <button class="btn btn-success" onclick="copyScriptCode()">Sao chép Script</button>
-      <button class="btn btn-secondary" onclick="logoutKey()" style="margin-top: 4px;">Quay lại nhập Key khác</button>
-    </div>
+      <!-- Complete Attendance CTA -->
+      <button id="completeBtn" type="button" class="btn btn-primary locked" aria-disabled="true">
+        Hoàn thành để điểm danh
+      </button>
+      <p id="completeHint" class="helper-hint">
+        Hoàn tất đủ 4/4 nhiệm vụ để mở khóa nút điểm danh.
+      </p>
+    </section>
 
-    <!-- MÀN HÌNH 2: CHỌN CÁCH KIẾM KEY -->
-    <div id="screenGetMethod" class="card hidden">
-      <div class="card-title">💎 Chọn Cách Kiếm Key</div>
-      <p class="card-desc">Chọn một trong hai phương thức dưới đây để nhận Key ngày:</p>
-      
-      <button class="btn btn-primary" onclick="startMathMethod()">Cách 1: Giải 17 bài toán</button>
-      <button class="btn btn-secondary" onclick="startTimerMethod()">Cách 2: Đợi 80 giây & Nhập Code</button>
-      <button class="btn btn-secondary" onclick="showScreen('screenLogin')" style="margin-top: 4px;">Quay lại</button>
-    </div>
-
-    <!-- MÀN HÌNH CÁCH 1: GIẢI 17 BÀI TOÁN -->
-    <div id="screenMath" class="card hidden">
-      <div class="card-title">🧮 Giải Toán Nhận Key (<span id="mathProgress">1</span>/17)</div>
-      <div id="mathQuestion" class="math-box">5 + 3 = ?</div>
-      
-      <input type="number" id="mathAnswer" class="input-field" placeholder="Nhập kết quả...">
-      <button class="btn btn-primary" onclick="submitMathAnswer()">Trả Lời</button>
-      <button class="btn btn-secondary" onclick="showScreen('screenGetMethod')">Hủy</button>
-    </div>
-
-    <!-- MÀN HÌNH CÁCH 2: ĐỢI 80 GIÂY & NHẬP CODE -->
-    <div id="screenTimer" class="card hidden">
-      <div class="card-title">⏳ Đợi Nhận Mã Code</div>
-      <div id="timerDisplay" class="timer-display">80s</div>
-      <p id="timerStatusText" class="card-desc">Vui lòng đợi hệ thống tạo mã code ngẫu nhiên...</p>
-      
-      <div id="codeSection" class="hidden" style="width: 100%; display: flex; flex-direction: column; gap: 10px;">
-        <p class="card-desc">Mã code của bạn là: <b id="generatedCodeText" style="color:#10b981;"></b></p>
-        <input type="text" id="codeInput" class="input-field" placeholder="Nhập lại mã code ở trên...">
-        <button class="btn btn-success" onclick="verifyGeneratedCode()">Tiếp Tục Nhận Key</button>
+    <!-- Confirmation Screen (Shown after verification succeeds) -->
+    <section id="successScreen" class="card success-screen" aria-label="Xác nhận điểm danh thành công">
+      <div class="success-icon-wrap">✓</div>
+      <div class="success-badge">Đã xác minh 4/4 nhiệm vụ</div>
+      <h2 class="success-title">Điểm Danh Thành Công</h2>
+      <div class="success-message-box">
+        Thành công, bạn vui lòng chụp ảnh màn hình và gửi vô kênh check điểm danh, để owner kiểm tra và cộng điểm cho bạn
       </div>
-      <button class="btn btn-secondary" onclick="showScreen('screenGetMethod')">Hủy</button>
-    </div>
+      <button id="recheckBtn" type="button" class="btn btn-secondary">
+        ↺ Điểm danh lại
+      </button>
+    </section>
 
-    <!-- MÀN HÌNH HIỂN THỊ KEY KHI KIẾM THÀNH CÔNG -->
-    <div id="screenShowKeyResult" class="card hidden">
-      <div class="card-title">🎉 Key Của Bạn Hôm Nay</div>
-      <p class="card-desc">Hãy sao chép key bên dưới để sử dụng:</p>
-      <div id="finalKeyDisplay" class="key-box"></div>
-      <button class="btn btn-success" onclick="copyFinalKey()">Sao Chép Key</button>
-      <button class="btn btn-primary" onclick="showScreen('screenLogin')" style="margin-top: 4px;">Đi Đến Nhập Key</button>
+    <!-- Secondary Info & Utility Card -->
+    <aside class="secondary-card" aria-label="Thông tin hỗ trợ">
+      <div class="secondary-row">
+        <span>Mỗi nhiệm vụ sẽ tự động hoàn tất khi hết bộ đếm ngược.</span>
+        <button id="openPopupBtn" type="button" class="link-btn">Mở pop-up YT</button>
+      </div>
+      <div class="secondary-row">
+        <span>Cần làm lại từ đầu để kiểm tra?</span>
+        <button id="resetAllBtn" type="button" class="link-btn">Đặt lại</button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Verification Loading Modal -->
+  <div id="verifyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="verifyText">
+    <div class="verify-modal">
+      <div id="verifySpinner" class="spinner-ring"></div>
+      <div id="verifyText" class="verify-text">Đang kiểm tra các nhiệm vụ của bạn</div>
+      <div class="verify-bar">
+        <div id="verifyBarFill" class="verify-bar-fill"></div>
+      </div>
     </div>
   </div>
 
-  <script>
-    const scriptsData = {
-      realkid_hub: `getgenv().Key = ""\nloadstring(game:HttpGet("https://raw.githubusercontent.com/realkidhub/realkid/refs/heads/main/main.lua"))()`,
-      realkid_kaitun: `getgenv().Configs = {
-    ["Quest"] = {
-        ["Evo Race V1"] = true;
-        ["Evo Race V2"] = true;
-        ["RGB Haki"] = true;
-        ["Pull Lerver"] = true;
-    };
-    Sword = {
-        "Dual-Headed Blade"; "Smoke Admiral"; "Wardens Sword"; "Cutlass"; "Katana"; "Dual Katana"; "Triple Katana"; "Iron Mace"; "Saber"; "Pole (1st Form)"; "Gravity Blade"; "Longsword"; "Rengoku"; "Midnight Blade"; "Soul Cane"; "Bisento"; "Yama"; "Tushita"; "Cursed Dual Katana";
-    };
-    Gun = {
-        "Skull Guitar"; "Kabucha"; "Venom Bow"; "Musket"; "Flintlock"; "Refined Slingshot"; "Magma Blaster"; "Dual Flintlock"; "Cannon"; "Bizarre Revolver"; "Bazooka";
-    };
-    ["Bypass TP"] = true;
-    ["Auto Active Race V4"] = true;
-};
-loadstring(game:HttpGet("https://raw.githubusercontent.com/realkidhub/realkid/refs/heads/main/kaitun.lua"))()`,
-      teddy_hub: `repeat task.wait() until game:IsLoaded() and game:GetService("Players") and game.Players.LocalPlayer and game.Players.LocalPlayer:FindFirstChild("PlayerGui")\nloadstring(game:HttpGet("https://raw.githubusercontent.com/teddyhubdev/diepvy/refs/heads/main/TeddyHub.lua"))()`,
-      teddy_kaitun: `getgenv()["Config"] = {
- ["Fps Boost"] = true, ["FPS Cap"] = 30,
- ["Quests"] = { ["Pull Level"] = true, ["Upgrading Race"] = true, },
- ["Hopping"] = { ["Auto Hop"] = true, ["Hop Idle"] = true, ["High Ping Hop"] = true, ["Player Nearing Hop"] = true, },
- ["Sniper Fruit Shop"] = { ["Enabled"] = true, ["Fruit"] = { "Kitsune-Kitsune", "Dragon-Dragon", "Yeti-Yeti", "Gas-Gas" }, },
- ["Oneclick"] = { ["Auto Fully Fighting Style"] = true, ["Rainbow Haki"] = true, ["Skull Guitar"] = true, ["Cursed Dual Katana"] = true, ["Saber"] = true, ["Get Ghoul"] = false, ["Collect Berries"] = false, ["Haki Legendery"] = false, ["TTK"] = false, },
-}
-loadstring(game:HttpGet("https://raw.githubusercontent.com/teddyhubdev/diepvy/refs/heads/main/TeddyHub-kaitunBF.lua"))()`,
-      quantum_onyx: `loadstring(game:HttpGet("https://raw.githubusercontent.com/flazh.gay/QuantumOnyx/refs/heads/main/QuantumOnyx.lua"))()`,
-      bacon_hub: `getgenv().team = "Pirates" loadstring(game:HttpGet("https://raw.githubusercontent.com/Dev-BaconHub/hack/refs/heads/main/Bloxfruits.lua"))()`,
-      steal_egg: `loadstring(game:HttpGet("https://raw.githubusercontent.com/kairobloc/stealanegg/refs/heads/main/chillihubv7.lua"))()`,
-      chilli_v7: `loadstring(game:HttpGet("https://raw.githubusercontent.com/kairobloc/stealanegg/refs/heads/main/chillihubv7.lua"))()`,
-      vxeze: `loadstring(game:HttpGet("https://gist.githubusercontent.com/angeryy-tvy/6a9ce750ddf5860230196ac468868fdb/raw/Steal-An-Egg-Vxeze"))()`,
-      chullu: `loadstring(game:HttpGet("https://raw.githubusercontent.com/napun87/stealaneggv2/refs/heads/main/chulluHub.lua"))()`,
-      atras: `loadstring(game:HttpGet("https://apexhubeditor.vercel.app/api/raw?name=Fzd4r3RpjLecu43Sh9eC09h5sUp2_deptrai"))()`,
-      codium: `loadstring(game:HttpGet("https://getcodium.xyz/loader.luau"))()`,
-      redz_hub: `loadstring(game:HttpGet("https://raw.githubusercontent.com/bloxfruitsnokey/Redz/refs/heads/main/Redz/loader.luau"))()`,
-      blue_x_hub: `loadstring(game:HttpGet("https://raw.githubusercontent.com/Dev-BlueX/BlueX-Hub/refs/heads/main/Main.lua"))()`,
-      chilli_v5: `loadstring(game:HttpGet("https://raw.githubusercontent.com/kadit9999/stealanegg/refs/heads/main/ChilliV5BaKhi.lua"))()`,
-      lennon_hub: `loadstring(game:HttpGet("https://raw.githubusercontent.com/lennonxscripts/lennonfarmv2/refs/heads/main/stealanegg"))()`,
-      miranda_kaitun: `loadstring(game:HttpGet("https://raw.githubusercontent.com/kadit9999/stealanegg/refs/heads/main/kaitunmirage.lua"))()`
-    };
-
-    function getTodayKey() {
-      const now = new Date();
-      const day = String(now.getDate()).padStart(2, '0');
-      const month = String(now.getMonth() + 1).padStart(2, '0');
-      const year = now.getFullYear();
-      return `TUANANH_${day}${month}${year}5550363438`;
-    }
-
-    const PERMANENT_KEY = "TUANANHVIPPROMAX";
-
-    function showScreen(screenId) {
-      const screens = ['screenLogin', 'screenScriptHub', 'screenGetMethod', 'screenMath', 'screenTimer', 'screenShowKeyResult'];
-      screens.forEach(id => {
-        document.getElementById(id).classList.add('hidden');
-      });
-      document.getElementById(screenId).classList.remove('hidden');
-
-      if (screenId === 'screenScriptHub') {
-        updateSelectedScript();
-      } else if (screenId === 'screenShowKeyResult') {
-        document.getElementById('finalKeyDisplay').innerText = getTodayKey();
-      }
-    }
-
-    function verifyKey() {
-      const inputVal = document.getElementById('keyInput').value.trim();
-      const validDayKey = getTodayKey();
-
-      if (inputVal === validDayKey) {
-        alert("Xác thực Key ngày thành công!");
-        showScreen('screenScriptHub');
-      } else if (inputVal === PERMANENT_KEY) {
-        const activeDevice = localStorage.getItem('active_permanent_device');
-        let currentDeviceId = localStorage.getItem('my_device_id');
-
-        if (!currentDeviceId) {
-          currentDeviceId = 'dev_' + Math.random().toString(36).substring(2, 15);
-          localStorage.setItem('my_device_id', currentDeviceId);
-        }
-
-        if (activeDevice && activeDevice !== currentDeviceId) {
-          alert("Key vĩnh viễn này đang được sử dụng ở một thiết bị khác! Key này chỉ cho phép tối đa 1 thiết bị sử dụng.");
-          return;
-        }
-
-        localStorage.setItem('active_permanent_device', currentDeviceId);
-        alert("Xác thực Key vĩnh viễn thành công!");
-        showScreen('screenScriptHub');
-      } else {
-        alert("Key không chính xác hoặc đã hết hạn!");
-      }
-    }
-
-    function logoutKey() {
-      document.getElementById('keyInput').value = "";
-      showScreen('screenLogin');
-    }
-
-    function updateSelectedScript() {
-      const selector = document.getElementById("scriptSelector").value;
-      const code = scriptsData[selector] || "Code đang cập nhật...";
-      document.getElementById("scriptCodeDisplay").innerText = code;
-    }
-
-    function copyScriptCode() {
-      const code = document.getElementById("scriptCodeDisplay").innerText;
-      navigator.clipboard.writeText(code);
-      alert("Đã sao chép mã Script thành công!");
-    }
-
-    let currentMathStep = 1;
-    let currentAnswer = 0;
-
-    function startMathMethod() {
-      currentMathStep = 1;
-      showScreen('screenMath');
-      generateNewMath();
-    }
-
-    function generateNewMath() {
-      document.getElementById('mathProgress').innerText = currentMathStep;
-
-      const num1 = Math.floor(Math.random() * 100) + 1;
-      const num2 = Math.floor(Math.random() * 100) + 1;
-      const isPlus = Math.random() > 0.5;
-
-      if (isPlus) {
-        currentAnswer = num1 + num2;
-        document.getElementById('mathQuestion').innerText = `${num1} + ${num2} = ?`;
-      } else {
-        const max = Math.max(num1, num2);
-        const min = Math.min(num1, num2);
-        currentAnswer = max - min;
-        document.getElementById('mathQuestion').innerText = `${max} - ${min} = ?`;
-      }
-      document.getElementById('mathAnswer').value = "";
-    }
-
-    function submitMathAnswer() {
-      const userVal = parseInt(document.getElementById('mathAnswer').value);
-      if (userVal === currentAnswer) {
-        currentMathStep++;
-        if (currentMathStep > 17) {
-          showScreen('screenShowKeyResult');
-        } else {
-          generateNewMath();
-        }
-      } else {
-        alert("Kết quả chưa đúng, vui lòng tính lại!");
-      }
-    }
-
-    let timerInterval = null;
-    let randomSecretCode = "";
-
-    function startTimerMethod() {
-      showScreen('screenTimer');
-      let timeLeft = 80;
-      document.getElementById('timerDisplay').innerText = `${timeLeft}s`;
-      document.getElementById('timerDisplay').classList.remove('hidden');
-      document.getElementById('timerStatusText').innerText = "Vui lòng đợi hệ thống tạo mã code ngẫu nhiên...";
-      document.getElementById('codeSection').classList.add('hidden');
-
-      if (timerInterval) clearInterval(timerInterval);
-
-      timerInterval = setInterval(() => {
-        timeLeft--;
-        if (timeLeft > 0) {
-          document.getElementById('timerDisplay').innerText = `${timeLeft}s`;
-        } else {
-          clearInterval(timerInterval);
-          randomSecretCode = "CODE_" + Math.random().toString(36).substring(2, 8).toUpperCase();
-          document.getElementById('timerDisplay').classList.add('hidden');
-          document.getElementById('timerStatusText').innerText = "Đã hoàn thành! Hãy nhập mã code bên dưới:";
-          document.getElementById('generatedCodeText').innerText = randomSecretCode;
-          document.getElementById('codeSection').classList.remove('hidden');
-        }
-      }, 1000);
-    }
-
-    function verifyGeneratedCode() {
-      const userCode = document.getElementById('codeInput').value.trim();
-      if (userCode === randomSecretCode) {
-        showScreen('screenShowKeyResult');
-      } else {
-        alert("Mã code bạn nhập không chính xác!");
-      }
-    }
-
-    function copyFinalKey() {
-      const keyText = document.getElementById('finalKeyDisplay').innerText;
-      navigator.clipboard.writeText(keyText);
-      alert("Đã sao chép Key thành công!");
-    }
-  </script>
-</body>
-  </html>
-        
+  <!-- Draggable / Minimizable Mini YouTube Pop-up -->
+  <div id="ytPopup" class="yt-popup" role="dialog" aria-label="Mini YouTube Player">
+    <div id="ytPopupHeader" class="yt-popup-header" title="Kéo để di chuyển pop-up">
+      <div class="yt-popup-title-wrap">
+        <span class="yt-live-dot"></span>
+        <span class="yt-popup-title">Xem video 1 phút — YouTube</span>
+      </div>
+      <div class="yt-popup-controls">
+        <button id="ytMinBtn" type="button" class="yt-ctrl-btn" title="Thu nhỏ / Mở rộng" aria-label="Thu nhỏ hoặc mở rộng">
+          —
+        </button>
+        <button id="ytCloseBtn" type="button" class="yt-ctrl-btn" title="Đóng pop-up" aria-label="Đóng pop-up">
+          ✕
+        </button>
+      </div>
+    </div>
+    <div class="yt-player-wrap">
+      <iframe
+        id="ytIframe"
+        src="about:blank"
+        data-src="https://www.youtube.com/embed/0hiD0CWO334?rel=0&playsinline=1"
+        title="YouTube Video Player"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+      ></iframe>
+    </div>
+   
