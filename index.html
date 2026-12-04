@@ -3,18 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Điểm Danh Hàng Ngày</title>
+  <title>Điểm Danh Hàng Ngày — Attendance Task Portal</title>
   <style>
     :root {
-      --bg-page: #f1f5f9;
+      --bg-page: #f2f4f7;
       --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-hover: #f1f5f9;
       --text-main: #0f172a;
+      --text-secondary: #475569;
       --text-muted: #64748b;
-      --border-soft: #e2e8f0;
-      --accent-green: #16a34a;
-      --accent-green-dark: #15803d;
-      --accent-green-soft: rgba(22, 163, 74, 0.12);
-      --shadow-card: 0 12px 32px rgba(15, 23, 42, 0.08);
+      --border-color: #e2e8f0;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --success-border: #86efac;
+      --lock-bg: #fff7ed;
+      --lock-border: #fed7aa;
+      --lock-text: #9a3412;
+      --shadow-card: 0 12px 32px -8px rgba(15, 23, 42, 0.08), 0 4px 12px -4px rgba(15, 23, 42, 0.04);
+      --shadow-float: 0 20px 44px -10px rgba(15, 23, 42, 0.22), 0 8px 18px -6px rgba(15, 23, 42, 0.1);
+      --radius-xl: 24px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-full: 999px;
+      --transition: 0.2s ease;
     }
 
     * {
@@ -25,114 +40,167 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: linear-gradient(160deg, #f8fafc 0%, #e2e8f0 100%);
-      min-height: 100vh;
+      background-color: var(--bg-page);
       color: var(--text-main);
+      min-height: 100dvh;
       display: flex;
+      flex-direction: column;
+      align-items: center;
       justify-content: center;
-      align-items: flex-start;
-      padding: 24px 14px 48px;
+      padding: 20px 14px 44px;
+      line-height: 1.5;
     }
 
-    .container {
+    .portal-shell {
       width: 100%;
-      max-width: 460px;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
     .card {
       background: var(--bg-card);
-      border-radius: 24px;
-      padding: 24px 20px;
+      border-radius: var(--radius-xl);
       box-shadow: var(--shadow-card);
-      border: 1px solid rgba(255, 255, 255, 0.8);
+      border: 1px solid #e2e8f0;
+      padding: 24px 20px;
     }
 
-    .header {
-      text-align: center;
-      margin-bottom: 20px;
+    @media (min-width: 640px) {
+      .card {
+        padding: 30px 28px;
+      }
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .badge-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: var(--accent-green-soft);
-      color: var(--accent-green-dark);
+      background: var(--accent-soft);
+      color: var(--accent);
       font-size: 12px;
       font-weight: 700;
-      padding: 5px 12px;
-      border-radius: 999px;
-      margin-bottom: 10px;
+      padding: 5px 11px;
+      border-radius: var(--radius-full);
     }
 
-    .header h1 {
-      font-size: 24px;
+    .day-pill {
+      display: inline-flex;
+      align-items: center;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: var(--radius-full);
+      letter-spacing: 0.02em;
+    }
+
+    .date-tag {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .title {
+      font-size: 26px;
       font-weight: 800;
       letter-spacing: -0.02em;
-      margin-bottom: 6px;
+      color: var(--text-main);
+      margin-bottom: 4px;
     }
 
-    .header p {
-      font-size: 14px;
-      color: var(--text-muted);
+    .subtitle {
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+
+    .progress-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+
+    .progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 9px;
+    }
+
+    .progress-pct {
+      color: var(--accent);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb 0%, #16a34a 100%);
+      border-radius: var(--radius-full);
+      transition: width 0.35s ease;
     }
 
     .task-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
       margin-bottom: 20px;
     }
 
-    .task-btn {
-      width: 100%;
-      border: none;
-      border-radius: 16px;
-      padding: 14px 16px;
+    .task-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      color: #ffffff;
-      text-decoration: none;
-      cursor: pointer;
-      transition: transform 0.15s ease, filter 0.2s ease, opacity 0.2s ease;
-      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
-      text-align: left;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 13px 14px;
+      transition: var(--transition);
     }
 
-    .task-btn:hover:not(.locked-click) {
-      transform: translateY(-1px);
-      filter: brightness(1.04);
+    .task-item:hover {
+      background: var(--bg-hover);
     }
 
-    .task-btn:active:not(.locked-click) {
-      transform: scale(0.985);
+    .task-item.is-running {
+      border-color: #93c5fd;
+      background: #f8fbff;
     }
 
-    .task-btn.locked-click {
-      cursor: default;
-    }
-
-    .task-btn[data-task="tiktok"] {
-      background: linear-gradient(90deg, #06b6d4 0%, #ec4899 100%);
-    }
-
-    .task-btn[data-task="discord"] {
-      background: linear-gradient(90deg, #5865f2 0%, #7289da 100%);
-    }
-
-    .task-btn[data-task="backlink"] {
-      background: linear-gradient(90deg, #10b981 0%, #059669 100%);
-    }
-
-    .task-btn[data-task="youtube"] {
-      background: linear-gradient(90deg, #f59e0b 0%, #ea580c 100%);
-    }
-
-    .task-btn.completed {
-      background: linear-gradient(90deg, #16a34a 0%, #15803d 100%) !important;
-      opacity: 0.94;
+    .task-item.is-done {
+      border-color: var(--success-border);
+      background: #f0fdf4;
     }
 
     .task-left {
@@ -140,843 +208,1225 @@
       align-items: center;
       gap: 12px;
       min-width: 0;
+      flex: 1;
     }
 
     .task-icon {
-      font-size: 20px;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
       flex-shrink: 0;
+      font-size: 16px;
+      font-weight: 700;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+
+    .task-item.is-running .task-icon {
+      background: var(--accent-soft);
+      border-color: #bfdbfe;
+      color: var(--accent);
+    }
+
+    .task-item.is-done .task-icon {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+      color: var(--success);
     }
 
     .task-info {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
       min-width: 0;
+      flex: 1;
     }
 
-    .task-title {
+    .task-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .task-name {
       font-size: 15px;
       font-weight: 700;
-      line-height: 1.25;
+      color: var(--text-main);
     }
 
-    .task-sub {
-      font-size: 12px;
-      opacity: 0.92;
-    }
-
-    .task-status-pill {
-      background: rgba(255, 255, 255, 0.22);
-      backdrop-filter: blur(6px);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 700;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .progress-box {
-      background: #f8fafc;
-      border: 1px solid var(--border-soft);
-      border-radius: 16px;
-      padding: 14px 16px;
-      margin-bottom: 16px;
-    }
-
-    .progress-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13.5px;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 10px;
+    .task-duration-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
       background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
     }
 
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #22c55e, #16a34a);
-      border-radius: 999px;
-      transition: width 0.35s ease;
+    .task-status-text {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
     }
 
-    .submit-btn {
-      width: 100%;
-      padding: 15px 18px;
+    .task-item.is-running .task-status-text {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .task-item.is-done .task-status-text {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .btn {
       border: none;
-      border-radius: 16px;
-      font-size: 15.5px;
-      font-weight: 800;
       cursor: pointer;
-      transition: all 0.2s ease;
-      display: flex;
+      font-family: inherit;
+      font-weight: 700;
+      border-radius: var(--radius-md);
+      transition: var(--transition);
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
+      user-select: none;
+      touch-action: manipulation;
     }
 
-    .submit-btn.locked {
-      background: #e2e8f0;
-      color: #64748b;
+    .btn:active {
+      transform: scale(0.98);
     }
 
-    .submit-btn.ready {
-      background: linear-gradient(90deg, #16a34a 0%, #15803d 100%);
-      color: #ffffff;
-      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.28);
-    }
-
-    .submit-btn.ready:hover {
-      transform: translateY(-1px);
-      filter: brightness(1.04);
-    }
-
-    .note-card {
-      margin-top: 16px;
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      border-radius: 18px;
-      padding: 14px 16px;
+    .btn-start {
+      padding: 9px 14px;
       font-size: 13px;
-      color: #78350f;
-      line-height: 1.5;
+      background: var(--accent);
+      color: #ffffff;
+      white-space: nowrap;
+      flex-shrink: 0;
+      min-height: 38px;
     }
 
-    .note-card strong {
-      display: block;
-      margin-bottom: 4px;
-      color: #92400e;
+    .btn-start:hover:not(:disabled) {
+      background: var(--accent-hover);
     }
 
-    /* Màn hình xác nhận thành công */
-    .success-view {
-      display: none;
+    .btn-start.running {
+      background: #dbeafe;
+      color: var(--accent);
+      cursor: default;
+    }
+
+    .btn-start.done {
+      background: var(--success-soft);
+      color: var(--success);
+      cursor: default;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 15px 20px;
+      font-size: 15.5px;
+      background: var(--accent);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      box-shadow: 0 6px 18px -4px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-primary:hover:not(.locked) {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary.locked {
+      background: #cbd5e1;
+      color: #64748b;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 13px 18px;
+      font-size: 14.5px;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+    }
+
+    .helper-hint {
       text-align: center;
-      padding: 10px 4px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 10px;
     }
 
-    .success-view.active {
-      display: block;
-      animation: fadeUp 0.3s ease;
+    .secondary-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.05);
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .success-icon {
-      width: 68px;
-      height: 68px;
-      margin: 0 auto 14px;
-      border-radius: 50%;
-      background: var(--accent-green-soft);
-      color: var(--accent-green);
+    .secondary-row {
       display: flex;
       align-items: center;
-      justify-content: center;
-      font-size: 34px;
-      font-weight: 900;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--text-secondary);
     }
 
-    .success-title {
-      font-size: 21px;
+    .secondary-row + .secondary-row {
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .link-btn {
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+      padding: 6px 11px;
+      border-radius: 9px;
+      white-space: nowrap;
+    }
+
+    .link-btn:hover {
+      background: #dbeafe;
+    }
+
+    .task-screen.hidden {
+      display: none;
+    }
+
+    .success-screen {
+      display: none;
+      text-align: center;
+    }
+
+    .success-screen.active {
+      display: block;
+      animation: fadeSlideUp 0.3s ease;
+    }
+
+    .success-icon-wrap {
+      width: 66px;
+      height: 66px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: var(--success-soft);
+      color: var(--success);
+      display: grid;
+      place-items: center;
+      font-size: 30px;
       font-weight: 800;
-      color: var(--accent-green-dark);
+      border: 2px solid var(--success-border);
+    }
+
+    .success-badge {
+      display: inline-block;
+      background: var(--success-soft);
+      color: var(--success);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
       margin-bottom: 10px;
     }
 
-    .success-message {
+    .success-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+
+    .success-message-box {
       background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      color: #14532d;
-      border-radius: 16px;
-      padding: 16px;
+      border: 1.5px solid var(--success-border);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
       font-size: 15px;
       font-weight: 600;
-      line-height: 1.55;
+      color: #14532d;
+      margin-bottom: 14px;
+      line-height: 1.6;
+    }
+
+    .lock-banner {
+      background: var(--lock-bg);
+      border: 1.5px solid var(--lock-border);
+      border-radius: var(--radius-lg);
+      padding: 15px 16px;
       margin-bottom: 18px;
+      text-align: center;
     }
 
-    .reset-btn {
-      width: 100%;
-      padding: 12px 16px;
-      border-radius: 14px;
-      border: 1px solid var(--border-soft);
-      background: #ffffff;
+    .lock-status-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--lock-text);
+      margin-bottom: 4px;
+    }
+
+    .lock-countdown {
+      font-size: 22px;
+      font-weight: 800;
       color: var(--text-main);
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 4px;
     }
 
-    .reset-btn:hover {
-      background: #f8fafc;
+    .lock-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
     }
 
-    /* Bảng Loading kiểm tra */
-    .loading-overlay {
+    .lock-sub strong {
+      color: var(--accent);
+    }
+
+    .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.58);
-      backdrop-filter: blur(6px);
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      z-index: 999;
+      padding: 18px;
+      z-index: 1000;
     }
 
-    .loading-overlay.active {
+    .modal-backdrop.open {
       display: flex;
     }
 
-    .loading-modal {
+    .verify-modal {
       width: 100%;
-      max-width: 340px;
-      background: rgba(255, 255, 255, 0.96);
-      border-radius: 22px;
-      padding: 26px 22px;
+      max-width: 380px;
+      background: var(--bg-card);
+      border-radius: var(--radius-xl);
+      padding: 28px 24px;
       text-align: center;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+      box-shadow: var(--shadow-float);
     }
 
-    .spinner {
-      width: 46px;
-      height: 46px;
-      border: 4px solid #e2e8f0;
-      border-top-color: var(--accent-green);
+    .spinner-ring {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 16px;
       border-radius: 50%;
-      margin: 0 auto 14px;
+      border: 4px solid #e2e8f0;
+      border-top-color: var(--accent);
       animation: spin 0.85s linear infinite;
     }
 
-    .spinner.done {
+    .spinner-ring.done {
+      border-color: var(--success-border);
+      border-top-color: var(--success);
+      background: var(--success-soft);
       animation: none;
-      border-color: var(--accent-green);
-      background: var(--accent-green);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-      font-weight: 900;
+      display: grid;
+      place-items: center;
+      color: var(--success);
+      font-size: 24px;
+      font-weight: 800;
     }
 
-    .loading-text {
-      font-size: 16px;
+    .verify-text {
+      font-size: 16.5px;
       font-weight: 700;
       color: var(--text-main);
+      margin-bottom: 14px;
     }
 
-    .loading-text.ok {
-      color: var(--accent-green-dark);
-      font-size: 18px;
+    .verify-text.success {
+      color: var(--success);
     }
 
-    /* Mini Pop-up YouTube */
+    .verify-bar {
+      width: 100%;
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .verify-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: var(--radius-full);
+      transition: width 2.6s ease, background-color 0.25s ease;
+    }
+
+    .verify-bar-fill.done {
+      width: 100%;
+      background: var(--success);
+    }
+
     .yt-popup {
       position: fixed;
       right: 16px;
       bottom: 16px;
-      width: 320px;
-      max-width: calc(100vw - 32px);
+      width: min(360px, calc(100vw - 32px));
       background: #0f172a;
       color: #ffffff;
       border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.35);
+      box-shadow: var(--shadow-float);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      z-index: 950;
+      overflow: hidden;
+      z-index: 900;
       display: none;
     }
 
-    .yt-popup.active {
+    .yt-popup.open {
       display: block;
+      animation: fadeSlideUp 0.25s ease;
     }
 
-    .yt-header {
+    .yt-popup-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 9px 12px;
+      gap: 8px;
+      padding: 10px 12px;
       background: #1e293b;
       cursor: grab;
       user-select: none;
       touch-action: none;
-      font-size: 12.5px;
-      font-weight: 700;
-      gap: 8px;
     }
 
-    .yt-header:active {
+    .yt-popup-header:active {
       cursor: grabbing;
     }
 
-    .yt-controls {
+    .yt-popup-title-wrap {
       display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .yt-live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+      flex-shrink: 0;
+    }
+
+    .yt-popup-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .yt-popup-controls {
+      display: flex;
+      align-items: center;
       gap: 6px;
       flex-shrink: 0;
     }
 
-    .yt-mini-btn {
-      border: none;
-      background: rgba(255, 255, 255, 0.16);
-      color: #ffffff;
-      min-width: 26px;
-      height: 26px;
-      padding: 0 6px;
+    .yt-ctrl-btn {
+      width: 28px;
+      height: 28px;
       border-radius: 8px;
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      touch-action: manipulation;
+      display: grid;
+      place-items: center;
     }
 
-    .yt-close-btn {
-      background: #ef4444;
-      color: #ffffff;
+    .yt-ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
     }
 
-    .yt-body {
+    .yt-player-wrap {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
       background: #000000;
     }
 
-    .yt-popup.minimized .yt-body,
-    .yt-popup.minimized .yt-footer {
+    .yt-popup.minimized .yt-player-wrap,
+    .yt-popup.minimized .yt-popup-footer {
       display: none;
     }
 
-    .yt-body iframe {
+    .yt-player-wrap iframe {
       width: 100%;
       height: 100%;
       border: 0;
+      display: block;
     }
 
-    .yt-footer {
+    .yt-popup-footer {
       padding: 8px 12px;
       font-size: 12px;
       color: #cbd5e1;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
       background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
-    /* Toast thông báo */
-    .toast {
+    .yt-timer-chip {
+      font-weight: 700;
+      color: #93c5fd;
+      white-space: nowrap;
+    }
+
+    .toast-container {
       position: fixed;
-      top: 18px;
+      top: 16px;
       left: 50%;
-      transform: translateX(-50%) translateY(-16px);
+      transform: translateX(-50%);
+      width: min(440px, calc(100vw - 28px));
+      z-index: 1200;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
       background: #0f172a;
       color: #ffffff;
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 13px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 13.5px;
       font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.25s ease;
-      z-index: 1000;
-      max-width: calc(100vw - 28px);
-      text-align: center;
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25);
+      box-shadow: var(--shadow-float);
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast.info { border-left: 4px solid #3b82f6; }
+    .toast.success { border-left: 4px solid #22c55e; }
+    .toast.warning { border-left: 4px solid #f59e0b; }
 
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
 
-    @keyframes fadeUp {
-      from {
-        opacity: 0;
-        transform: translateY(8px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
 <body>
-  <div class="toast" id="toast"></div>
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-  <div class="container">
-    <div class="card">
-      <!-- Màn hình nhiệm vụ -->
-      <div id="taskView">
-        <div class="header">
-          <div class="badge-pill">✅ HỆ THỐNG ĐIỂM DANH</div>
-          <h1>Điểm Danh Hàng Ngày</h1>
-          <p>Hoàn thành 4 nhiệm vụ bên dưới để điểm danh</p>
+  <main class="portal-shell">
+    <section id="taskScreen" class="card task-screen" aria-label="Điểm Danh Hàng Ngày">
+      <div class="header-top">
+        <div class="badge-group">
+          <span class="badge-pill">● Attendance Task Portal</span>
+          <span id="currentDayBadge" class="day-pill">Day 1</span>
         </div>
+        <span id="todayDate" class="date-tag"></span>
+      </div>
 
-        <div class="task-list">
-          <a
-            href="https://www.tiktok.com/@tunanhnguyn2122"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="task-btn"
-            data-task="tiktok"
-            onclick="onLinkTaskClick('tiktok', event)"
-          >
-            <span class="task-left">
-              <span class="task-icon">🎵</span>
-              <span class="task-info">
-                <span class="task-title">Follower TikTok</span>
-                <span class="task-sub">Mở link &amp; đợi 30 giây</span>
-              </span>
-            </span>
-            <span class="task-status-pill" id="status-tiktok">Bắt đầu</span>
-          </a>
+      <h1 id="mainHeading" class="title">Điểm Danh Hàng Ngày — Day 1</h1>
+      <p class="subtitle">Hoàn thành 4 nhiệm vụ bên dưới để điểm danh</p>
 
-          <a
-            href="https://discord.gg/mRMXcD8mbc"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="task-btn"
-            data-task="discord"
-            onclick="onLinkTaskClick('discord', event)"
-          >
-            <span class="task-left">
-              <span class="task-icon">💬</span>
-              <span class="task-info">
-                <span class="task-title">Vô server Discord</span>
-                <span class="task-sub">Mở link &amp; đợi 30 giây</span>
-              </span>
-            </span>
-            <span class="task-status-pill" id="status-discord">Bắt đầu</span>
-          </a>
-
-          <a
-            href="https://tuananhkey.lovable.app/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="task-btn"
-            data-task="backlink"
-            onclick="onLinkTaskClick('backlink', event)"
-          >
-            <span class="task-left">
-              <span class="task-icon">↩️</span>
-              <span class="task-info">
-                <span class="task-title">Quay lại</span>
-                <span class="task-sub">Mở trang &amp; quay lại sau 30 giây</span>
-              </span>
-            </span>
-            <span class="task-status-pill" id="status-backlink">Bắt đầu</span>
-          </a>
-
-          <button
-            type="button"
-            class="task-btn"
-            data-task="youtube"
-            onclick="startYoutubeTask()"
-          >
-            <span class="task-left">
-              <span class="task-icon">📺</span>
-              <span class="task-info">
-                <span class="task-title">Xem video 1 phút</span>
-                <span class="task-sub">Mở mini pop-up YouTube (60 giây)</span>
-              </span>
-            </span>
-            <span class="task-status-pill" id="status-youtube">Bắt đầu</span>
-          </button>
+      <div class="progress-box">
+        <div class="progress-meta">
+          <span id="progressText">Tiến trình: 0/4</span>
+          <span id="progressPercent" class="progress-pct">0%</span>
         </div>
-
-        <div class="progress-box">
-          <div class="progress-top">
-            <span id="progressText">Tiến trình: 0/4</span>
-            <span id="progressPercent">0%</span>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" id="progressFill"></div>
-          </div>
-        </div>
-
-        <button type="button" class="submit-btn locked" id="submitBtn" onclick="handleCompleteAttendance()">
-          🔒 Hoàn thành để điểm danh
-        </button>
-
-        <div class="note-card">
-          <strong>📌 Hướng dẫn điểm danh:</strong>
-          Bấm từng nút nhiệm vụ để mở liên kết hoặc pop-up video và chờ hết thời gian đếm ngược. Sau khi đủ 4/4 nhiệm vụ, bấm <b>Hoàn thành để điểm danh</b>.
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="progressBar">
+          <div id="progressFill" class="progress-fill"></div>
         </div>
       </div>
 
-      <!-- Màn hình xác nhận sau khi thành công -->
-      <div class="success-view" id="successView">
-        <div class="success-icon">✓</div>
-        <div class="success-title">Điểm danh thành công!</div>
-        <div class="success-message">
-          Thành công, bạn vui lòng chụp ảnh màn hình và gửi vô kênh check điểm danh, để owner kiểm tra và cộng điểm cho bạn
+      <div id="taskList" class="task-list">
+        <!-- Nhiệm vụ 1 -->
+        <div class="task-item" id="task-row-1">
+          <div class="task-left">
+            <div class="task-icon" id="task-icon-1">♪</div>
+            <div class="task-info">
+              <div class="task-title-row">
+                <span class="task-name">Follower TikTok</span>
+                <span class="task-duration-pill">30s</span>
+              </div>
+              <div class="task-status-text" id="task-status-1">Chưa bắt đầu • 30 giây</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-start" id="task-btn-1" data-task-id="1">Bắt đầu</button>
         </div>
-        <button type="button" class="reset-btn" onclick="resetAttendance()">
-          🔄 Điểm danh lại
-        </button>
+
+        <!-- Nhiệm vụ 2 -->
+        <div class="task-item" id="task-row-2">
+          <div class="task-left">
+            <div class="task-icon" id="task-icon-2">◈</div>
+            <div class="task-info">
+              <div class="task-title-row">
+                <span class="task-name">Vô server Discord</span>
+                <span class="task-duration-pill">30s</span>
+              </div>
+              <div class="task-status-text" id="task-status-2">Chưa bắt đầu • 30 giây</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-start" id="task-btn-2" data-task-id="2">Bắt đầu</button>
+        </div>
+
+        <!-- Nhiệm vụ 3 -->
+        <div class="task-item" id="task-row-3">
+          <div class="task-left">
+            <div class="task-icon" id="task-icon-3">↺</div>
+            <div class="task-info">
+              <div class="task-title-row">
+                <span class="task-name">Quay lại</span>
+                <span class="task-duration-pill">30s</span>
+              </div>
+              <div class="task-status-text" id="task-status-3">Chưa bắt đầu • 30 giây</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-start" id="task-btn-3" data-task-id="3">Bắt đầu</button>
+        </div>
+
+        <!-- Nhiệm vụ 4 -->
+        <div class="task-item" id="task-row-4">
+          <div class="task-left">
+            <div class="task-icon" id="task-icon-4">▶</div>
+            <div class="task-info">
+              <div class="task-title-row">
+                <span class="task-name">Xem video 1 phút</span>
+                <span class="task-duration-pill">60s (1 phút)</span>
+              </div>
+              <div class="task-status-text" id="task-status-4">Chưa bắt đầu • 60 giây (1 phút)</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-start" id="task-btn-4" data-task-id="4">Bắt đầu</button>
+        </div>
+      </div>
+
+      <button id="completeBtn" type="button" class="btn btn-primary locked" aria-disabled="true">
+        Hoàn thành để điểm danh
+      </button>
+      <p id="completeHint" class="helper-hint">
+        Hoàn tất đủ 4/4 nhiệm vụ để mở khóa nút điểm danh.
+      </p>
+    </section>
+
+    <section id="successScreen" class="card success-screen" aria-label="Xác nhận điểm danh thành công">
+      <div class="success-icon-wrap">✓</div>
+      <div id="successDayBadge" class="success-badge">Đã hoàn tất Day 1 • 4/4 nhiệm vụ</div>
+      <h2 id="successHeading" class="success-title">Điểm Danh Day 1 Thành Công</h2>
+      <div class="success-message-box">
+        Thành công, bạn vui lòng chụp ảnh màn hình và gửi vô kênh check điểm danh, để owner kiểm tra và cộng điểm cho bạn
+      </div>
+
+      <div class="lock-banner">
+        <div class="lock-status-label">🔒 Đã khóa điểm danh tới 00:00</div>
+        <div id="midnightCountdown" class="lock-countdown">--:--:--</div>
+        <div id="lockSubText" class="lock-sub">
+          Đến 00:00 sẽ tự động mở khóa <strong>Day 2</strong>.
+        </div>
+      </div>
+
+      <button id="recheckBtn" type="button" class="btn btn-secondary">
+        ↺ Điểm danh lại (Reset về Day 1)
+      </button>
+    </section>
+
+    <aside class="secondary-card" aria-label="Thông tin hỗ trợ">
+      <div class="secondary-row">
+        <span>Mỗi nhiệm vụ tự động hoàn tất khi hết thời gian đếm ngược.</span>
+        <button id="openPopupBtn" type="button" class="link-btn">Mở pop-up YT</button>
+      </div>
+      <div class="secondary-row">
+        <span>Cần reset lại từ đầu để test?</span>
+        <button id="resetAllBtn" type="button" class="link-btn">Đặt lại</button>
+      </div>
+    </aside>
+  </main>
+
+  <div id="verifyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="verifyText">
+    <div class="verify-modal">
+      <div id="verifySpinner" class="spinner-ring"></div>
+      <div id="verifyText" class="verify-text">Đang kiểm tra các nhiệm vụ của bạn</div>
+      <div class="verify-bar">
+        <div id="verifyBarFill" class="verify-bar-fill"></div>
       </div>
     </div>
   </div>
 
-  <!-- Bảng Loading kiểm tra -->
-  <div class="loading-overlay" id="loadingOverlay" aria-live="polite">
-    <div class="loading-modal">
-      <div class="spinner" id="loadingSpinner"></div>
-      <div class="loading-text" id="loadingText">Đang kiểm tra các nhiệm vụ của bạn</div>
-    </div>
-  </div>
-
-  <!-- Mini Pop-up YouTube -->
-  <div class="yt-popup" id="ytPopup">
-    <div class="yt-header" id="ytDragHandle">
-      <span>▶ Mini YouTube (1 phút)</span>
-      <div class="yt-controls">
-        <button type="button" class="yt-mini-btn" id="ytMinBtn" title="Thu gọn / Mở rộng" onclick="toggleMinimizeYt(event)">—</button>
-        <button type="button" class="yt-mini-btn yt-close-btn" id="ytCloseBtn" title="Đóng pop-up" onclick="closeYtPopup(event)">✕</button>
+  <div id="ytPopup" class="yt-popup" role="dialog" aria-label="Mini YouTube Player">
+    <div id="ytPopupHeader" class="yt-popup-header" title="Kéo để di chuyển pop-up">
+      <div class="yt-popup-title-wrap">
+        <span class="yt-live-dot"></span>
+        <span class="yt-popup-title">Xem video 1 phút — YouTube</span>
+      </div>
+      <div class="yt-popup-controls">
+        <button id="ytMinBtn" type="button" class="yt-ctrl-btn" title="Thu nhỏ / Mở rộng">—</button>
+        <button id="ytCloseBtn" type="button" class="yt-ctrl-btn" title="Đóng pop-up">✕</button>
       </div>
     </div>
-    <div class="yt-body">
+    <div class="yt-player-wrap">
       <iframe
         id="ytIframe"
-        src=""
-        title="YouTube video player"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        src="about:blank"
+        data-src="https://www.youtube.com/embed/0hiD0CWO334?rel=0&playsinline=1"
+        title="YouTube Video Player"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
         allowfullscreen
       ></iframe>
     </div>
-    <div class="yt-footer">
-      <span>Đang xem video...</span>
-      <span id="ytCountdownLabel">60s</span>
+    <div class="yt-popup-footer">
+      <span>Giữ mở/xem video để hoàn tất nhiệm vụ</span>
+      <span id="ytCountdownLabel" class="yt-timer-chip">60s</span>
     </div>
   </div>
 
   <script>
-    const TASKS = {
-      tiktok: {
-        duration: 30,
-        url: "https://www.tiktok.com/@tunanhnguyn2122",
-        label: "Follower TikTok"
-      },
-      discord: {
-        duration: 30,
-        url: "https://discord.gg/mRMXcD8mbc",
-        label: "Vô server Discord"
-      },
-      backlink: {
-        duration: 30,
-        url: "https://tuananhkey.lovable.app/",
-        label: "Quay lại"
-      },
-      youtube: {
-        duration: 60,
-        embedUrl: "https://www.youtube.com/embed/0hiD0CWO334?autoplay=1&rel=0",
-        label: "Xem video 1 phút"
-      }
-    };
+    (function () {
+      const STORAGE_KEY = "attendance_portal_midnight_lock_v1";
 
-    const state = {
-      completed: {
-        tiktok: false,
-        discord: false,
-        backlink: false,
-        youtube: false
-      },
-      running: {
-        tiktok: false,
-        discord: false,
-        backlink: false,
-        youtube: false
-      },
-      endTime: {
-        tiktok: null,
-        discord: null,
-        backlink: null,
-        youtube: null
-      },
-      timers: {}
-    };
-
-    let toastTimeout = null;
-
-    function showToast(msg) {
-      const toast = document.getElementById("toast");
-      toast.textContent = msg;
-      toast.classList.add("show");
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        toast.classList.remove("show");
-      }, 2600);
-    }
-
-    function renderTaskCountdown(taskKey, remaining) {
-      const statusEl = document.getElementById(`status-${taskKey}`);
-      statusEl.textContent = `${remaining}s`;
-      if (taskKey === "youtube") {
-        const ytLabel = document.getElementById("ytCountdownLabel");
-        if (ytLabel) ytLabel.textContent = `${remaining}s`;
-      }
-    }
-
-    function finishTask(taskKey) {
-      clearInterval(state.timers[taskKey]);
-      state.timers[taskKey] = null;
-      state.running[taskKey] = false;
-      state.endTime[taskKey] = null;
-      state.completed[taskKey] = true;
-
-      const statusEl = document.getElementById(`status-${taskKey}`);
-      const btnEl = document.querySelector(`.task-btn[data-task="${taskKey}"]`);
-      statusEl.textContent = "Hoàn tất ✓";
-      btnEl.classList.add("completed");
-
-      if (taskKey === "youtube") {
-        const ytLabel = document.getElementById("ytCountdownLabel");
-        if (ytLabel) ytLabel.textContent = "Xong ✓";
-      }
-
-      updateProgress();
-      showToast(`Hoàn thành nhiệm vụ: ${TASKS[taskKey].label}!`);
-    }
-
-    function tickTask(taskKey) {
-      if (!state.running[taskKey] || !state.endTime[taskKey]) return;
-      const remaining = Math.ceil((state.endTime[taskKey] - Date.now()) / 1000);
-      if (remaining > 0) {
-        renderTaskCountdown(taskKey, remaining);
-      } else {
-        finishTask(taskKey);
-      }
-    }
-
-    function beginCountdown(taskKey) {
-      if (state.completed[taskKey] || state.running[taskKey]) return;
-
-      const task = TASKS[taskKey];
-      state.running[taskKey] = true;
-      state.endTime[taskKey] = Date.now() + task.duration * 1000;
-
-      const btnEl = document.querySelector(`.task-btn[data-task="${taskKey}"]`);
-      btnEl.classList.add("locked-click");
-
-      clearInterval(state.timers[taskKey]);
-      tickTask(taskKey);
-      state.timers[taskKey] = setInterval(() => tickTask(taskKey), 250);
-    }
-
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) {
-        Object.keys(TASKS).forEach((key) => tickTask(key));
-      }
-    });
-
-    function onLinkTaskClick(taskKey, event) {
-      if (state.completed[taskKey]) {
-        event.preventDefault();
-        showToast("Nhiệm vụ này đã hoàn thành rồi.");
-        return;
-      }
-
-      if (!state.running[taskKey]) {
-        beginCountdown(taskKey);
-        showToast(`Đang mở ${TASKS[taskKey].label} (${TASKS[taskKey].duration}s)...`);
-      }
-    }
-
-    function startYoutubeTask() {
-      const taskKey = "youtube";
-      if (state.completed[taskKey]) {
-        showToast("Bạn đã hoàn thành xem video 1 phút.");
-        return;
-      }
-
-      const task = TASKS[taskKey];
-      openYtPopup(task.embedUrl, task.duration);
-
-      if (!state.running[taskKey]) {
-        beginCountdown(taskKey);
-      }
-      showToast("Đã mở mini pop-up YouTube. Hãy xem trong 60 giây!");
-    }
-
-    function updateProgress() {
-      const total = Object.keys(TASKS).length;
-      const doneCount = Object.values(state.completed).filter(Boolean).length;
-      const percent = Math.round((doneCount / total) * 100);
-
-      document.getElementById("progressText").textContent = `Tiến trình: ${doneCount}/${total}`;
-      document.getElementById("progressPercent").textContent = `${percent}%`;
-      document.getElementById("progressFill").style.width = `${percent}%`;
-
-      const submitBtn = document.getElementById("submitBtn");
-      if (doneCount === total) {
-        submitBtn.classList.remove("locked");
-        submitBtn.classList.add("ready");
-        submitBtn.innerHTML = "✅ Hoàn thành để điểm danh";
-      } else {
-        submitBtn.classList.remove("ready");
-        submitBtn.classList.add("locked");
-        submitBtn.innerHTML = `🔒 Hoàn thành để điểm danh (${doneCount}/${total})`;
-      }
-    }
-
-    function handleCompleteAttendance() {
-      const doneCount = Object.values(state.completed).filter(Boolean).length;
-      const total = Object.keys(TASKS).length;
-
-      if (doneCount < total) {
-        showToast(`Bạn mới hoàn thành ${doneCount}/${total} nhiệm vụ!`);
-        return;
-      }
-
-      const overlay = document.getElementById("loadingOverlay");
-      const spinner = document.getElementById("loadingSpinner");
-      const loadingText = document.getElementById("loadingText");
-
-      spinner.className = "spinner";
-      spinner.textContent = "";
-      loadingText.className = "loading-text";
-      loadingText.textContent = "Đang kiểm tra các nhiệm vụ của bạn";
-      overlay.classList.add("active");
-
-      setTimeout(() => {
-        spinner.className = "spinner done";
-        spinner.textContent = "✓";
-        loadingText.className = "loading-text ok";
-        loadingText.textContent = "Ok, thành công";
-      }, 2200);
-
-      setTimeout(() => {
-        overlay.classList.remove("active");
-        closeYtPopup();
-        document.getElementById("taskView").style.display = "none";
-        document.getElementById("successView").classList.add("active");
-      }, 3300);
-    }
-
-    function resetAttendance() {
-      Object.keys(TASKS).forEach((key) => {
-        clearInterval(state.timers[key]);
-        state.timers[key] = null;
-        state.completed[key] = false;
-        state.running[key] = false;
-        state.endTime[key] = null;
-        document.getElementById(`status-${key}`).textContent = "Bắt đầu";
-        const btnEl = document.querySelector(`.task-btn[data-task="${key}"]`);
-        btnEl.classList.remove("completed", "locked-click");
-      });
-
-      closeYtPopup();
-      updateProgress();
-      document.getElementById("successView").classList.remove("active");
-      document.getElementById("taskView").style.display = "block";
-      showToast("Đã đặt lại trạng thái điểm danh.");
-    }
-
-    function openYtPopup(embedUrl, seconds) {
-      const popup = document.getElementById("ytPopup");
-      const iframe = document.getElementById("ytIframe");
-      const minBtn = document.getElementById("ytMinBtn");
-      popup.classList.remove("minimized");
-      if (minBtn) minBtn.textContent = "—";
-      popup.style.left = "";
-      popup.style.top = "";
-      popup.style.right = "16px";
-      popup.style.bottom = "16px";
-      iframe.src = embedUrl;
-      if (!state.completed.youtube) {
-        document.getElementById("ytCountdownLabel").textContent = `${seconds}s`;
-      }
-      popup.classList.add("active");
-    }
-
-    function closeYtPopup(event) {
-      if (event) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
-      const popup = document.getElementById("ytPopup");
-      const iframe = document.getElementById("ytIframe");
-      popup.classList.remove("minimized");
-      popup.classList.remove("active");
-      iframe.removeAttribute("src");
-      iframe.src = "about:blank";
-      setTimeout(() => {
-        if (!popup.classList.contains("active")) {
-          iframe.removeAttribute("src");
+      const TASKS_CONFIG = [
+        {
+          id: 1,
+          title: "Follower TikTok",
+          duration: 30,
+          icon: "♪",
+          url: "https://www.tiktok.com/@tunanhnguyn2122",
+          openMode: "tab",
+          idleText: "Chưa bắt đầu • 30 giây",
+          runningPrefix: "Đang đếm ngược"
+        },
+        {
+          id: 2,
+          title: "Vô server Discord",
+          duration: 30,
+          icon: "◈",
+          url: "https://discord.gg/mRMXcD8mbc",
+          openMode: "tab",
+          idleText: "Chưa bắt đầu • 30 giây",
+          runningPrefix: "Đang đếm ngược"
+        },
+        {
+          id: 3,
+          title: "Quay lại",
+          duration: 30,
+          icon: "↺",
+          url: "https://tuananhkey.lovable.app/",
+          openMode: "tab",
+          idleText: "Chưa bắt đầu • 30 giây",
+          runningPrefix: "Đang đếm ngược"
+        },
+        {
+          id: 4,
+          title: "Xem video 1 phút",
+          duration: 60,
+          icon: "▶",
+          url: "https://youtu.be/0hiD0CWO334?si=MrQDc2W6KX107cbh",
+          embedUrl: "https://www.youtube.com/embed/0hiD0CWO334?autoplay=1&rel=0&playsinline=1",
+          openMode: "popup",
+          idleText: "Chưa bắt đầu • 60 giây (1 phút)",
+          runningPrefix: "Đang xem video"
         }
-      }, 50);
-    }
+      ];
 
-    function toggleMinimizeYt(event) {
-      if (event) {
-        event.preventDefault();
-        event.stopPropagation();
+      function getNextMidnightMs(fromMs = Date.now()) {
+        const d = new Date(fromMs);
+        d.setHours(24, 0, 0, 0);
+        return d.getTime();
       }
-      const popup = document.getElementById("ytPopup");
-      const btn = document.getElementById("ytMinBtn");
-      popup.classList.toggle("minimized");
-      btn.textContent = popup.classList.contains("minimized") ? "+" : "—";
-    }
 
-    // Kéo thả mini pop-up YouTube trên cả chuột và cảm ứng
-    (function initDragPopup() {
-      const popup = document.getElementById("ytPopup");
-      const handle = document.getElementById("ytDragHandle");
-      let dragging = false;
-      let startX = 0;
-      let startY = 0;
-      let origX = 0;
-      let origY = 0;
+      function formatHMS(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+        const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+        const s = String(totalSec % 60).padStart(2, "0");
+        return `${h}:${m}:${s}`;
+      }
 
-      handle.addEventListener("pointerdown", (e) => {
-        if (e.target.closest("button")) return;
-        dragging = true;
-        handle.setPointerCapture(e.pointerId);
-        const rect = popup.getBoundingClientRect();
-        origX = rect.left;
-        origY = rect.top;
-        startX = e.clientX;
-        startY = e.clientY;
-        popup.style.right = "auto";
-        popup.style.bottom = "auto";
-        popup.style.left = `${origX}px`;
-        popup.style.top = `${origY}px`;
-      });
+      function loadSavedState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          return JSON.parse(raw);
+        } catch {
+          return null;
+        }
+      }
 
-      handle.addEventListener("pointermove", (e) => {
-        if (!dragging) return;
-        const dx = e.clientX - startX;
-        const dy = e.clientY - startY;
-        const maxX = Math.max(8, window.innerWidth - popup.offsetWidth - 8);
-        const maxY = Math.max(8, window.innerHeight - popup.offsetHeight - 8);
-        const nextX = Math.min(maxX, Math.max(8, origX + dx));
-        const nextY = Math.min(maxY, Math.max(8, origY + dy));
-        popup.style.left = `${nextX}px`;
-        popup.style.top = `${nextY}px`;
-      });
+      function saveState() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              dayNumber: state.dayNumber,
+              completedDayNumber: state.completedDayNumber,
+              lockedUntilMs: state.lockedUntilMs,
+              isLocked: state.isLocked
+            })
+          );
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
 
-      const stopDrag = () => {
-        dragging = false;
+      const nowMs = Date.now();
+      const saved = loadSavedState();
+
+      let initialDay = 1;
+      let completedDay = null;
+      let lockedUntilMs = null;
+      let isLocked = false;
+
+      if (saved && typeof saved.dayNumber === "number" && saved.dayNumber >= 1) {
+        if (saved.isLocked && typeof saved.lockedUntilMs === "number") {
+          if (nowMs < saved.lockedUntilMs) {
+            isLocked = true;
+            lockedUntilMs = saved.lockedUntilMs;
+            completedDay = saved.completedDayNumber || 1;
+            initialDay = saved.dayNumber;
+          } else {
+            // Past 00:00 -> unlock automatically for the next Day
+            isLocked = false;
+            lockedUntilMs = null;
+            completedDay = saved.completedDayNumber || null;
+            initialDay = saved.dayNumber;
+          }
+        } else {
+          initialDay = saved.dayNumber;
+          completedDay = saved.completedDayNumber || null;
+        }
+      }
+
+      const state = {
+        dayNumber: initialDay,
+        completedDayNumber: completedDay,
+        lockedUntilMs: lockedUntilMs,
+        isLocked: isLocked,
+        tasks: TASKS_CONFIG.map((cfg) => ({
+          ...cfg,
+          status: "idle",
+          remaining: cfg.duration,
+          intervalId: null
+        })),
+        isVerifying: false
       };
 
-      handle.addEventListener("pointerup", stopDrag);
-      handle.addEventListener("pointercancel", stopDrag);
+      const currentDayBadgeEl = document.getElementById("currentDayBadge");
+      const mainHeadingEl = document.getElementById("mainHeading");
+      const progressTextEl = document.getElementById("progressText");
+      const progressPercentEl = document.getElementById("progressPercent");
+      const progressFillEl = document.getElementById("progressFill");
+      const progressBarEl = document.getElementById("progressBar");
+      const completeBtnEl = document.getElementById("completeBtn");
+      const completeHintEl = document.getElementById("completeHint");
+
+      const taskScreenEl = document.getElementById("taskScreen");
+      const successScreenEl = document.getElementById("successScreen");
+      const successDayBadgeEl = document.getElementById("successDayBadge");
+      const successHeadingEl = document.getElementById("successHeading");
+      const midnightCountdownEl = document.getElementById("midnightCountdown");
+      const lockSubTextEl = document.getElementById("lockSubText");
+      const recheckBtnEl = document.getElementById("recheckBtn");
+      const resetAllBtnEl = document.getElementById("resetAllBtn");
+      const openPopupBtnEl = document.getElementById("openPopupBtn");
+
+      const verifyModalEl = document.getElementById("verifyModal");
+      const verifySpinnerEl = document.getElementById("verifySpinner");
+      const verifyTextEl = document.getElementById("verifyText");
+      const verifyBarFillEl = document.getElementById("verifyBarFill");
+
+      const ytPopupEl = document.getElementById("ytPopup");
+      const ytPopupHeaderEl = document.getElementById("ytPopupHeader");
+      const ytMinBtnEl = document.getElementById("ytMinBtn");
+      const ytCloseBtnEl = document.getElementById("ytCloseBtn");
+      const ytIframeEl = document.getElementById("ytIframe");
+      const ytCountdownLabelEl = document.getElementById("ytCountdownLabel");
+
+      const toastContainerEl = document.getElementById("toastContainer");
+      const todayDateEl = document.getElementById("todayDate");
+
+      function renderDate() {
+        const now = new Date();
+        todayDateEl.textContent = now.toLocaleDateString("vi-VN", {
+          weekday: "short",
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric"
+        });
+      }
+
+      function renderDayLabels() {
+        const d = state.dayNumber;
+        const justFinishedDay = state.completedDayNumber || d;
+
+        currentDayBadgeEl.textContent = `Day ${d}`;
+        mainHeadingEl.textContent = `Điểm Danh Hàng Ngày — Day ${d}`;
+        successDayBadgeEl.textContent = `Đã hoàn tất Day ${justFinishedDay} • 4/4 nhiệm vụ`;
+        successHeadingEl.textContent = `Điểm Danh Day ${justFinishedDay} Thành Công`;
+        lockSubTextEl.innerHTML = `Đến 00:00 sẽ tự động mở khóa <strong>Day ${d}</strong>.`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function showToast(message, type = "info") {
+        const toast = document.createElement("div");
+        toast.className = `toast ${type}`;
+        const icon = type === "success" ? "✓" : type === "warning" ? "!" : "i";
+        toast.innerHTML = `<span>${icon}</span><span>${escapeHtml(message)}</span>`;
+        toastContainerEl.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          toast.style.transition = "opacity 0.2s ease";
+          setTimeout(() => toast.remove(), 220);
+        }, 2800);
+      }
+
+      function syncTaskRowUI(task) {
+        const rowEl = document.getElementById(`task-row-${task.id}`);
+        const iconEl = document.getElementById(`task-icon-${task.id}`);
+        const statusEl = document.getElementById(`task-status-${task.id}`);
+        const btnEl = document.getElementById(`task-btn-${task.id}`);
+
+        if (!rowEl || !iconEl || !statusEl || !btnEl) return;
+
+        rowEl.classList.remove("is-running", "is-done");
+        btnEl.classList.remove("running", "done");
+
+        if (task.status === "running") {
+          rowEl.classList.add("is-running");
+          iconEl.textContent = task.icon;
+          statusEl.textContent = `${task.runningPrefix}: còn ${task.remaining} giây...`;
+          btnEl.textContent = `${task.remaining}s`;
+          btnEl.classList.add("running");
+          btnEl.disabled = true;
+        } else if (task.status === "completed") {
+          rowEl.classList.add("is-done");
+          iconEl.textContent = "✓";
+          statusEl.textContent = "Đã hoàn thành nhiệm vụ";
+          btnEl.textContent = "Hoàn tất ✓";
+          btnEl.classList.add("done");
+          btnEl.disabled = true;
+        } else {
+          iconEl.textContent = task.icon;
+          statusEl.textContent = task.idleText;
+          btnEl.textContent = "Bắt đầu";
+          btnEl.disabled = false;
+        }
+      }
+
+      function updateProgress() {
+        const total = state.tasks.length;
+        const completedCount = state.tasks.filter((t) => t.status === "completed").length;
+        const pct = Math.round((completedCount / total) * 100);
+
+        progressTextEl.textContent = `Tiến trình: ${completedCount}/${total}`;
+        progressPercentEl.textContent = `${pct}%`;
+        progressFillEl.style.width = `${pct}%`;
+        progressBarEl.setAttribute("aria-valuenow", String(completedCount));
+
+        if (completedCount === total) {
+          completeBtnEl.classList.remove("locked");
+          completeBtnEl.setAttribute("aria-disabled", "false");
+          completeHintEl.textContent = `Đã hoàn tất đủ 4/4 nhiệm vụ cho Day ${state.dayNumber}! Bấm nút bên trên để điểm danh.`;
+          completeHintEl.style.color = "var(--success)";
+          completeHintEl.style.fontWeight = "600";
+        } else {
+          completeBtnEl.classList.add("locked");
+          completeBtnEl.setAttribute("aria-disabled", "true");
+          const left = total - completedCount;
+          completeHintEl.textContent = `Day ${state.dayNumber}: Còn ${left} nhiệm vụ chưa hoàn thành để mở khóa điểm danh.`;
+          completeHintEl.style.color = "var(--text-muted)";
+          completeHintEl.style.fontWeight = "400";
+        }
+      }
+
+      function openYouTubePopup(task) {
+        ytPopupEl.classList.add("open");
+        ytPopupEl.classList.remove("minimized");
+        ytMinBtnEl.textContent = "—";
+        const targetSrc = (task && task.embedUrl) || ytIframeEl.dataset.src;
+        if (ytIframeEl.src !== targetSrc) {
+          ytIframeEl.src = targetSrc;
+        }
+        const rem = task ? task.remaining : 60;
+        ytCountdownLabelEl.textContent = `${rem}s`;
+      }
+
+      function closeYouTubePopup() {
+        ytPopupEl.classList.remove("open");
+        ytPopupEl.classList.remove("minimized");
+        ytIframeEl.src = "about:blank";
+      }
+
+      function startTask(taskId) {
+        if (state.isLocked) {
+          showToast("Đã khóa điểm danh tới 00:00!", "warning");
+          return;
+        }
+
+        const task = state.tasks.find((t) => t.id === taskId);
+        if (!task || task.status !== "idle") return;
+
+        if (task.openMode === "popup") {
+          openYouTubePopup(task);
+          showToast(`Đã mở mini pop-up "${task.title}" • ${task.duration} giây`, "info");
+        } else if (task.url) {
+          window.open(task.url, "_blank", "noopener,noreferrer");
+          showToast(`Đã mở "${task.title}" • Đếm ngược ${task.duration} giây`, "info");
+        }
+
+        task.status = "running";
+        task.remaining = task.duration;
+        syncTaskRowUI(task);
+
+        clearInterval(task.intervalId);
+        task.intervalId = setInterval(() => {
+          task.remaining -= 1;
+
+          if (task.openMode === "popup") {
+            ytCountdownLabelEl.textContent = `${Math.max(task.remaining, 0)}s`;
+          }
+
+          if (task.remaining <= 0) {
+            clearInterval(task.intervalId);
+            task.intervalId = null;
+            task.remaining = 0;
+            task.status = "completed";
+            syncTaskRowUI(task);
+            updateProgress();
+            showToast(`Hoàn thành nhiệm vụ: "${task.title}"!`, "success");
+          } else {
+            syncTaskRowUI(task);
+          }
+        }, 1000);
+      }
+
+      function enterLockedSuccessScreen() {
+        closeYouTubePopup();
+        renderDayLabels();
+        updateMidnightTicker();
+        taskScreenEl.classList.add("hidden");
+        successScreenEl.classList.add("active");
+        saveState();
+      }
+
+      function unlockForNextDay() {
+        state.isLocked = false;
+        state.lockedUntilMs = null;
+        state.tasks.forEach((task) => {
+          if (task.intervalId) {
+            clearInterval(task.intervalId);
+            task.intervalId = null;
+          }
+          task.status = "idle";
+          task.remaining = task.duration;
+          syncTaskRowUI(task);
+        });
+        successScreenEl.classList.remove("active");
+        taskScreenEl.classList.remove("hidden");
+        renderDayLabels();
+        updateProgress();
+        saveState();
+        showToast(`Đã sang 00:00! Mở khóa Day ${state.dayNumber}.`, "success");
+      }
+
+      function handleCompleteClick() {
+        if (state.isVerifying || state.isLocked) return;
+
+        const total = state.tasks.length;
+        const completedCount = state.tasks.filter((t) => t.status === "completed").length;
+
+        if (completedCount < total) {
+          showToast(
+            `Day ${state.dayNumber}: Bạn mới hoàn thành ${completedCount}/${total} nhiệm vụ. Hãy làm đủ 4 nhiệm vụ trước nhé!`,
+            "warning"
+          );
+          return;
+        }
+
+        state.isVerifying = true;
+        verifySpinnerEl.className = "spinner-ring";
+        verifySpinnerEl.textContent = "";
+        verifyTextEl.className = "verify-text";
+        verifyTextEl.textContent = "Đang kiểm tra các nhiệm vụ của bạn";
+        verifyBarFillEl.className = "verify-bar-fill";
+        verifyBarFillEl.style.width = "0%";
+
+        verifyModalEl.classList.add("open");
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            verifyBarFillEl.style.width = "92%";
+          });
+        });
+
+        setTimeout(() => {
+          verifySpinnerEl.className = "spinner-ring done";
+          verifySpinnerEl.textContent = "✓";
+          verifyTextEl.className = "verify-text success";
+          verifyTextEl.textContent = "Ok, thành công";
+          verifyBarFillEl.classList.add("done");
+        }, 2700);
+
+        setTimeout(() => {
+          verifyModalEl.classList.remove("open");
+          state.isVerifying = false;
+
+          const finishedDay = state.dayNumber;
+          state.completedDayNumber = finishedDay;
+          state.dayNumber = finishedDay + 1;
+          state.isLocked = true;
+          state.lockedUntilMs = getNextMidnightMs(Date.now());
+
+          enterLockedSuccessScreen();
+          showToast(`Điểm danh Day ${finishedDay} thành công! Khóa tới 00:00.`, "success");
+        }, 3650);
+      }
+
+      function resetAllToDay1() {
+        state.tasks.forEach((task) => {
+          if (task.intervalId) {
+            clearInterval(task.intervalId);
+            task.intervalId = null;
+          }
+          task.status = "idle";
+          task.remaining = task.duration;
+          syncTaskRowUI(task);
+        });
+        state.isVerifying = false;
+        state.isLocked = false;
+        state.lockedUntilMs = null;
+        state.completedDayNumber = null;
+        state.dayNumber = 1;
+
+        closeYouTubePopup();
+        verifyModalEl.classList.remove("open");
+        successScreenEl.classList.remove("active");
+        taskScreenEl.classList.remove("hidden");
+        renderDayLabels();
+        updateProgress();
+        saveState();
+        showToast("Đã đặt lại về Day 1.", "info");
+      }
+
+      function updateMidnightTicker() {
+        renderDate();
+        if (!state.isLocked || !state.lockedUntilMs) return;
+
+        const remainingMs = state.lockedUntilMs - Date.now();
+        if (remainingMs <= 0) {
+          unlockForNextDay();
+          return;
+        }
+        midnightCountdownEl.textContent = `Mở sau: ${formatHMS(remainingMs)}`;
+      }
+
+      function initPopupDrag() {
+        let isDragging = false;
+        let offsetX = 0;
+        let offsetY = 0;
+
+        ytPopupHeaderEl.addEventListener("pointerdown", (e) => {
+          if (e.target.closest("button")) return;
+          isDragging = true;
+          const rect = ytPopupEl.getBoundingClientRect();
+          offsetX = e.clientX - rect.left;
+          offsetY = e.clientY - rect.top;
+          ytPopupEl.style.left = `${rect.left}px`;
+          ytPopupEl.style.top = `${rect.top}px`;
+          ytPopupEl.style.right = "auto";
+          ytPopupEl.style.bottom = "auto";
+          ytPopupHeaderEl.setPointerCapture?.(e.pointerId);
+        });
+
+        window.addEventListener("pointermove", (e) => {
+          if (!isDragging) return;
+          const maxX = window.innerWidth - ytPopupEl.offsetWidth - 8;
+          const maxY = window.innerHeight - ytPopupEl.offsetHeight - 8;
+          const nextX = Math.min(Math.max(8, e.clientX - offsetX), Math.max(8, maxX));
+          const nextY = Math.min(Math.max(8, e.clientY - offsetY), Math.max(8, maxY));
+          ytPopupEl.style.left = `${nextX}px`;
+          ytPopupEl.style.top = `${nextY}px`;
+        });
+
+        window.addEventListener("pointerup", (e) => {
+          if (!isDragging) return;
+          isDragging = false;
+          ytPopupHeaderEl.releasePointerCapture?.(e.pointerId);
+        });
+      }
+
+      document.querySelectorAll(".btn-start[data-task-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.getAttribute("data-task-id"));
+          startTask(id);
+        });
+      });
+
+      completeBtnEl.addEventListener("click", handleCompleteClick);
+      recheckBtnEl.addEventListener("click", resetAllToDay1);
+      resetAllBtnEl.addEventListener("click", resetAllToDay1);
+
+      openPopupBtnEl.addEventListener("click", () => {
+        const ytTask = state.tasks.find((t) => t.openMode === "popup");
+        openYouTubePopup(ytTask);
+        showToast("Đã mở mini pop-up YouTube.", "info");
+      });
+
+      ytMinBtnEl.addEventListener("click", () => {
+        const isMin = ytPopupEl.classList.toggle("minimized");
+        ytMinBtnEl.textContent = isMin ? "+" : "—";
+      });
+
+      ytCloseBtnEl.addEventListener("click", () => {
+        closeYouTubePopup();
+        showToast("Đã đóng mini pop-up YouTube.", "info");
+      });
+
+      renderDate();
+      renderDayLabels();
+      state.tasks.forEach(syncTaskRowUI);
+      updateProgress();
+      initPopupDrag();
+
+      if (state.isLocked) {
+        enterLockedSuccessScreen();
+      }
+
+      setInterval(updateMidnightTicker, 1000);
     })();
   </script>
 </body>
