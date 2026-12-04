@@ -391,7 +391,7 @@
       overflow: hidden;
       box-shadow: 0 16px 38px rgba(0, 0, 0, 0.35);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      z-index: 900;
+      z-index: 950;
       display: none;
     }
 
@@ -410,6 +410,7 @@
       touch-action: none;
       font-size: 12.5px;
       font-weight: 700;
+      gap: 8px;
     }
 
     .yt-header:active {
@@ -419,14 +420,16 @@
     .yt-controls {
       display: flex;
       gap: 6px;
+      flex-shrink: 0;
     }
 
     .yt-mini-btn {
       border: none;
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.16);
       color: #ffffff;
-      width: 24px;
-      height: 24px;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 6px;
       border-radius: 8px;
       font-size: 13px;
       font-weight: 700;
@@ -434,6 +437,12 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      touch-action: manipulation;
+    }
+
+    .yt-close-btn {
+      background: #ef4444;
+      color: #ffffff;
     }
 
     .yt-body {
@@ -638,8 +647,8 @@
     <div class="yt-header" id="ytDragHandle">
       <span>▶ Mini YouTube (1 phút)</span>
       <div class="yt-controls">
-        <button type="button" class="yt-mini-btn" id="ytMinBtn" title="Thu gọn / Mở rộng" onclick="toggleMinimizeYt()">—</button>
-        <button type="button" class="yt-mini-btn" title="Đóng pop-up" onclick="closeYtPopup()">✕</button>
+        <button type="button" class="yt-mini-btn" id="ytMinBtn" title="Thu gọn / Mở rộng" onclick="toggleMinimizeYt(event)">—</button>
+        <button type="button" class="yt-mini-btn yt-close-btn" id="ytCloseBtn" title="Đóng pop-up" onclick="closeYtPopup(event)">✕</button>
       </div>
     </div>
     <div class="yt-body">
@@ -694,6 +703,12 @@
         backlink: false,
         youtube: false
       },
+      endTime: {
+        tiktok: null,
+        discord: null,
+        backlink: null,
+        youtube: null
+      },
       timers: {}
     };
 
@@ -709,43 +724,66 @@
       }, 2600);
     }
 
+    function renderTaskCountdown(taskKey, remaining) {
+      const statusEl = document.getElementById(`status-${taskKey}`);
+      statusEl.textContent = `${remaining}s`;
+      if (taskKey === "youtube") {
+        const ytLabel = document.getElementById("ytCountdownLabel");
+        if (ytLabel) ytLabel.textContent = `${remaining}s`;
+      }
+    }
+
+    function finishTask(taskKey) {
+      clearInterval(state.timers[taskKey]);
+      state.timers[taskKey] = null;
+      state.running[taskKey] = false;
+      state.endTime[taskKey] = null;
+      state.completed[taskKey] = true;
+
+      const statusEl = document.getElementById(`status-${taskKey}`);
+      const btnEl = document.querySelector(`.task-btn[data-task="${taskKey}"]`);
+      statusEl.textContent = "Hoàn tất ✓";
+      btnEl.classList.add("completed");
+
+      if (taskKey === "youtube") {
+        const ytLabel = document.getElementById("ytCountdownLabel");
+        if (ytLabel) ytLabel.textContent = "Xong ✓";
+      }
+
+      updateProgress();
+      showToast(`Hoàn thành nhiệm vụ: ${TASKS[taskKey].label}!`);
+    }
+
+    function tickTask(taskKey) {
+      if (!state.running[taskKey] || !state.endTime[taskKey]) return;
+      const remaining = Math.ceil((state.endTime[taskKey] - Date.now()) / 1000);
+      if (remaining > 0) {
+        renderTaskCountdown(taskKey, remaining);
+      } else {
+        finishTask(taskKey);
+      }
+    }
+
     function beginCountdown(taskKey) {
       if (state.completed[taskKey] || state.running[taskKey]) return;
 
       const task = TASKS[taskKey];
       state.running[taskKey] = true;
+      state.endTime[taskKey] = Date.now() + task.duration * 1000;
 
-      let remaining = task.duration;
-      const statusEl = document.getElementById(`status-${taskKey}`);
       const btnEl = document.querySelector(`.task-btn[data-task="${taskKey}"]`);
       btnEl.classList.add("locked-click");
-      statusEl.textContent = `${remaining}s`;
 
-      if (taskKey === "youtube") {
-        document.getElementById("ytCountdownLabel").textContent = `${remaining}s`;
-      }
-
-      state.timers[taskKey] = setInterval(() => {
-        remaining -= 1;
-        if (remaining > 0) {
-          statusEl.textContent = `${remaining}s`;
-          if (taskKey === "youtube") {
-            document.getElementById("ytCountdownLabel").textContent = `${remaining}s`;
-          }
-        } else {
-          clearInterval(state.timers[taskKey]);
-          state.running[taskKey] = false;
-          state.completed[taskKey] = true;
-          statusEl.textContent = "Hoàn tất ✓";
-          btnEl.classList.add("completed");
-          if (taskKey === "youtube") {
-            document.getElementById("ytCountdownLabel").textContent = "Xong ✓";
-          }
-          updateProgress();
-          showToast(`Hoàn thành nhiệm vụ: ${task.label}!`);
-        }
-      }, 1000);
+      clearInterval(state.timers[taskKey]);
+      tickTask(taskKey);
+      state.timers[taskKey] = setInterval(() => tickTask(taskKey), 250);
     }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        Object.keys(TASKS).forEach((key) => tickTask(key));
+      }
+    });
 
     function onLinkTaskClick(taskKey, event) {
       if (state.completed[taskKey]) {
@@ -783,4 +821,163 @@
 
       document.getElementById("progressText").textContent = `Tiến trình: ${doneCount}/${total}`;
       document.getElementById("progressPercent").textContent = `${percent}%`;
- 
+      document.getElementById("progressFill").style.width = `${percent}%`;
+
+      const submitBtn = document.getElementById("submitBtn");
+      if (doneCount === total) {
+        submitBtn.classList.remove("locked");
+        submitBtn.classList.add("ready");
+        submitBtn.innerHTML = "✅ Hoàn thành để điểm danh";
+      } else {
+        submitBtn.classList.remove("ready");
+        submitBtn.classList.add("locked");
+        submitBtn.innerHTML = `🔒 Hoàn thành để điểm danh (${doneCount}/${total})`;
+      }
+    }
+
+    function handleCompleteAttendance() {
+      const doneCount = Object.values(state.completed).filter(Boolean).length;
+      const total = Object.keys(TASKS).length;
+
+      if (doneCount < total) {
+        showToast(`Bạn mới hoàn thành ${doneCount}/${total} nhiệm vụ!`);
+        return;
+      }
+
+      const overlay = document.getElementById("loadingOverlay");
+      const spinner = document.getElementById("loadingSpinner");
+      const loadingText = document.getElementById("loadingText");
+
+      spinner.className = "spinner";
+      spinner.textContent = "";
+      loadingText.className = "loading-text";
+      loadingText.textContent = "Đang kiểm tra các nhiệm vụ của bạn";
+      overlay.classList.add("active");
+
+      setTimeout(() => {
+        spinner.className = "spinner done";
+        spinner.textContent = "✓";
+        loadingText.className = "loading-text ok";
+        loadingText.textContent = "Ok, thành công";
+      }, 2200);
+
+      setTimeout(() => {
+        overlay.classList.remove("active");
+        closeYtPopup();
+        document.getElementById("taskView").style.display = "none";
+        document.getElementById("successView").classList.add("active");
+      }, 3300);
+    }
+
+    function resetAttendance() {
+      Object.keys(TASKS).forEach((key) => {
+        clearInterval(state.timers[key]);
+        state.timers[key] = null;
+        state.completed[key] = false;
+        state.running[key] = false;
+        state.endTime[key] = null;
+        document.getElementById(`status-${key}`).textContent = "Bắt đầu";
+        const btnEl = document.querySelector(`.task-btn[data-task="${key}"]`);
+        btnEl.classList.remove("completed", "locked-click");
+      });
+
+      closeYtPopup();
+      updateProgress();
+      document.getElementById("successView").classList.remove("active");
+      document.getElementById("taskView").style.display = "block";
+      showToast("Đã đặt lại trạng thái điểm danh.");
+    }
+
+    function openYtPopup(embedUrl, seconds) {
+      const popup = document.getElementById("ytPopup");
+      const iframe = document.getElementById("ytIframe");
+      const minBtn = document.getElementById("ytMinBtn");
+      popup.classList.remove("minimized");
+      if (minBtn) minBtn.textContent = "—";
+      popup.style.left = "";
+      popup.style.top = "";
+      popup.style.right = "16px";
+      popup.style.bottom = "16px";
+      iframe.src = embedUrl;
+      if (!state.completed.youtube) {
+        document.getElementById("ytCountdownLabel").textContent = `${seconds}s`;
+      }
+      popup.classList.add("active");
+    }
+
+    function closeYtPopup(event) {
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      const popup = document.getElementById("ytPopup");
+      const iframe = document.getElementById("ytIframe");
+      popup.classList.remove("minimized");
+      popup.classList.remove("active");
+      iframe.removeAttribute("src");
+      iframe.src = "about:blank";
+      setTimeout(() => {
+        if (!popup.classList.contains("active")) {
+          iframe.removeAttribute("src");
+        }
+      }, 50);
+    }
+
+    function toggleMinimizeYt(event) {
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      const popup = document.getElementById("ytPopup");
+      const btn = document.getElementById("ytMinBtn");
+      popup.classList.toggle("minimized");
+      btn.textContent = popup.classList.contains("minimized") ? "+" : "—";
+    }
+
+    // Kéo thả mini pop-up YouTube trên cả chuột và cảm ứng
+    (function initDragPopup() {
+      const popup = document.getElementById("ytPopup");
+      const handle = document.getElementById("ytDragHandle");
+      let dragging = false;
+      let startX = 0;
+      let startY = 0;
+      let origX = 0;
+      let origY = 0;
+
+      handle.addEventListener("pointerdown", (e) => {
+        if (e.target.closest("button")) return;
+        dragging = true;
+        handle.setPointerCapture(e.pointerId);
+        const rect = popup.getBoundingClientRect();
+        origX = rect.left;
+        origY = rect.top;
+        startX = e.clientX;
+        startY = e.clientY;
+        popup.style.right = "auto";
+        popup.style.bottom = "auto";
+        popup.style.left = `${origX}px`;
+        popup.style.top = `${origY}px`;
+      });
+
+      handle.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        const maxX = Math.max(8, window.innerWidth - popup.offsetWidth - 8);
+        const maxY = Math.max(8, window.innerHeight - popup.offsetHeight - 8);
+        const nextX = Math.min(maxX, Math.max(8, origX + dx));
+        const nextY = Math.min(maxY, Math.max(8, origY + dy));
+        popup.style.left = `${nextX}px`;
+        popup.style.top = `${nextY}px`;
+      });
+
+      const stopDrag = () => {
+        dragging = false;
+      };
+
+      handle.addEventListener("pointerup", stopDrag);
+      handle.addEventListener("pointercancel", stopDrag);
+    })();
+  </script>
+</body>
+</html>
