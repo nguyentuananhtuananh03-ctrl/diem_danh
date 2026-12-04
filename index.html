@@ -20,15 +20,13 @@
       --success: #16a34a;
       --success-soft: #dcfce7;
       --success-border: #86efac;
-      --warning: #d97706;
-      --warning-soft: #fef3c7;
       --shadow-card: 0 12px 32px -8px rgba(15, 23, 42, 0.08), 0 4px 12px -4px rgba(15, 23, 42, 0.04);
       --shadow-float: 0 20px 44px -10px rgba(15, 23, 42, 0.22), 0 8px 18px -6px rgba(15, 23, 42, 0.1);
       --radius-xl: 24px;
       --radius-lg: 16px;
       --radius-md: 12px;
       --radius-full: 999px;
-      --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition: 0.2s ease;
     }
 
     * {
@@ -46,9 +44,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px 14px 40px;
+      padding: 20px 14px 44px;
       line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
     }
 
     .portal-shell {
@@ -59,29 +56,26 @@
       gap: 14px;
     }
 
-    /* Main Card */
     .card {
       background: var(--bg-card);
       border-radius: var(--radius-xl);
       box-shadow: var(--shadow-card);
-      border: 1px solid rgba(226, 232, 240, 0.85);
-      padding: 26px 22px;
-      transition: var(--transition);
+      border: 1px solid #e2e8f0;
+      padding: 24px 20px;
     }
 
     @media (min-width: 640px) {
       .card {
-        padding: 32px 28px;
+        padding: 30px 28px;
       }
     }
 
-    /* Header & Progress */
     .header-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 6px;
+      gap: 10px;
+      margin-bottom: 8px;
     }
 
     .badge-pill {
@@ -94,7 +88,6 @@
       font-weight: 700;
       padding: 5px 11px;
       border-radius: var(--radius-full);
-      letter-spacing: 0.01em;
     }
 
     .date-tag {
@@ -106,15 +99,9 @@
     .title {
       font-size: 26px;
       font-weight: 800;
-      letter-spacing: -0.025em;
+      letter-spacing: -0.02em;
       color: var(--text-main);
       margin-bottom: 4px;
-    }
-
-    @media (min-width: 640px) {
-      .title {
-        font-size: 29px;
-      }
     }
 
     .subtitle {
@@ -123,13 +110,12 @@
       margin-bottom: 20px;
     }
 
-    /* Progress Box */
     .progress-box {
       background: var(--bg-subtle);
       border: 1px solid var(--border-color);
       border-radius: var(--radius-lg);
       padding: 14px 16px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .progress-meta {
@@ -139,10 +125,6 @@
       font-size: 13.5px;
       font-weight: 700;
       margin-bottom: 9px;
-    }
-
-    .progress-label {
-      color: var(--text-main);
     }
 
     .progress-pct {
@@ -162,15 +144,14 @@
       width: 0%;
       background: linear-gradient(90deg, #2563eb 0%, #16a34a 100%);
       border-radius: var(--radius-full);
-      transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: width 0.35s ease;
     }
 
-    /* Task List */
     .task-list {
       display: flex;
       flex-direction: column;
       gap: 11px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
 
     .task-item {
@@ -214,7 +195,7 @@
       display: grid;
       place-items: center;
       flex-shrink: 0;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 700;
       background: #ffffff;
       border: 1px solid var(--border-color);
@@ -264,9 +245,6 @@
       font-size: 12.5px;
       color: var(--text-secondary);
       margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .task-item.is-running .task-status-text {
@@ -279,7 +257,6 @@
       font-weight: 600;
     }
 
-    /* Buttons */
     .btn {
       border: none;
       cursor: pointer;
@@ -332,7 +309,7 @@
       background: var(--accent);
       color: #ffffff;
       border-radius: var(--radius-lg);
-      box-shadow: 0 6px 18px -4px rgba(37, 99, 235, 0.38);
+      box-shadow: 0 6px 18px -4px rgba(37, 99, 235, 0.35);
     }
 
     .btn-primary:hover:not(.locked) {
@@ -367,11 +344,10 @@
       margin-top: 10px;
     }
 
-    /* Secondary Info & Quick Actions Card below main card */
     .secondary-card {
       background: var(--bg-card);
       border-radius: var(--radius-lg);
-      border: 1px solid rgba(226, 232, 240, 0.85);
+      border: 1px solid #e2e8f0;
       box-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.05);
       padding: 14px 18px;
       display: flex;
@@ -394,21 +370,25 @@
     }
 
     .link-btn {
-      background: none;
-      border: none;
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
       color: var(--accent);
       font-weight: 700;
-      font-size: 13px;
+      font-size: 12.5px;
       cursor: pointer;
-      padding: 2px 4px;
-      border-radius: 6px;
+      padding: 6px 11px;
+      border-radius: 9px;
+      white-space: nowrap;
     }
 
     .link-btn:hover {
-      background: var(--accent-soft);
+      background: #dbeafe;
     }
 
-    /* Success Screen */
+    .task-screen.hidden {
+      display: none;
+    }
+
     .success-screen {
       display: none;
       text-align: center;
@@ -416,23 +396,19 @@
 
     .success-screen.active {
       display: block;
-      animation: fadeSlideUp 0.35s ease;
-    }
-
-    .task-screen.hidden {
-      display: none;
+      animation: fadeSlideUp 0.3s ease;
     }
 
     .success-icon-wrap {
-      width: 68px;
-      height: 68px;
-      margin: 0 auto 16px;
+      width: 66px;
+      height: 66px;
+      margin: 0 auto 14px;
       border-radius: 50%;
       background: var(--success-soft);
       color: var(--success);
       display: grid;
       place-items: center;
-      font-size: 32px;
+      font-size: 30px;
       font-weight: 800;
       border: 2px solid var(--success-border);
     }
@@ -463,11 +439,10 @@
       font-size: 15px;
       font-weight: 600;
       color: #14532d;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       line-height: 1.6;
     }
 
-    /* Verification Loading Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -482,7 +457,6 @@
 
     .modal-backdrop.open {
       display: flex;
-      animation: fadeIn 0.2s ease;
     }
 
     .verify-modal {
@@ -549,7 +523,6 @@
       background: var(--success);
     }
 
-    /* Floating Mini YouTube Pop-up */
     .yt-popup {
       position: fixed;
       right: 16px;
@@ -580,10 +553,6 @@
       cursor: grab;
       user-select: none;
       touch-action: none;
-    }
-
-    .yt-popup-header:active {
-      cursor: grabbing;
     }
 
     .yt-popup-title-wrap {
@@ -628,7 +597,6 @@
       cursor: pointer;
       display: grid;
       place-items: center;
-      transition: background 0.15s ease;
     }
 
     .yt-ctrl-btn:hover {
@@ -671,7 +639,6 @@
       white-space: nowrap;
     }
 
-    /* Toast Notification */
     .toast-container {
       position: fixed;
       top: 16px;
@@ -696,47 +663,26 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      animation: toastIn 0.25s ease;
     }
 
-    .toast.info {
-      border-left: 4px solid #3b82f6;
-    }
-
-    .toast.success {
-      border-left: 4px solid #22c55e;
-    }
-
-    .toast.warning {
-      border-left: 4px solid #f59e0b;
-    }
+    .toast.info { border-left: 4px solid #3b82f6; }
+    .toast.success { border-left: 4px solid #22c55e; }
+    .toast.warning { border-left: 4px solid #f59e0b; }
 
     @keyframes spin {
       to { transform: rotate(360deg); }
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
     }
 
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
-
-    @keyframes toastIn {
-      from { opacity: 0; transform: translateY(-8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
   </style>
 </head>
 <body>
-  <!-- Toast Container -->
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <main class="portal-shell">
-    <!-- Main Task Card -->
     <section id="taskScreen" class="card task-screen" aria-label="Điểm Danh Hàng Ngày">
       <div class="header-top">
         <span class="badge-pill">● Attendance Task Portal</span>
@@ -746,10 +692,9 @@
       <h1 class="title">Điểm Danh Hàng Ngày</h1>
       <p class="subtitle">Hoàn thành 4 nhiệm vụ bên dưới để điểm danh</p>
 
-      <!-- Progress -->
       <div class="progress-box">
         <div class="progress-meta">
-          <span id="progressText" class="progress-label">Tiến trình: 0/4</span>
+          <span id="progressText">Tiến trình: 0/4</span>
           <span id="progressPercent" class="progress-pct">0%</span>
         </div>
         <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="progressBar">
@@ -757,10 +702,68 @@
         </div>
       </div>
 
-      <!-- 4 Tasks -->
-      <div id="taskList" class="task-list"></div>
+      <div id="taskList" class="task-list">
+        <!-- Nhiệm vụ 1 -->
+        <div class="task-item" id="task-row-1">
+          <div class="task-left">
+            <div class="task-icon" id="task-icon-1">♪</div>
+            <div class="task-info">
+              <div class="task-title-row">
+                <span class="task-name">Follower TikTok</span>
+                <span class="task-duration-pill">30s</span>
+              </div>
+              <div class="task-status-text" id="task-status-1">Chưa bắt đầu • 30 giây</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-start" id="task-btn-1" data-task-id="1">Bắt đầu</button>
+        </div>
 
-      <!-- Complete Attendance CTA -->
+        <!-- Nhiệm vụ 2 -->
+        <div class="task-item" id="task-row-2">
+          <div class="task-left">
+            <div class="task-icon" id="task-icon-2">◈</div>
+            <div class="task-info">
+              <div class="task-title-row">
+                <span class="task-name">Vô server Discord</span>
+                <span class="task-duration-pill">30s</span>
+              </div>
+              <div class="task-status-text" id="task-status-2">Chưa bắt đầu • 30 giây</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-start" id="task-btn-2" data-task-id="2">Bắt đầu</button>
+        </div>
+
+        <!-- Nhiệm vụ 3 -->
+        <div class="task-item" id="task-row-3">
+          <div class="task-left">
+            <div class="task-icon" id="task-icon-3">↺</div>
+            <div class="task-info">
+              <div class="task-title-row">
+                <span class="task-name">Quay lại</span>
+                <span class="task-duration-pill">30s</span>
+              </div>
+              <div class="task-status-text" id="task-status-3">Chưa bắt đầu • 30 giây</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-start" id="task-btn-3" data-task-id="3">Bắt đầu</button>
+        </div>
+
+        <!-- Nhiệm vụ 4 -->
+        <div class="task-item" id="task-row-4">
+          <div class="task-left">
+            <div class="task-icon" id="task-icon-4">▶</div>
+            <div class="task-info">
+              <div class="task-title-row">
+                <span class="task-name">Xem video 1 phút</span>
+                <span class="task-duration-pill">60s (1 phút)</span>
+              </div>
+              <div class="task-status-text" id="task-status-4">Chưa bắt đầu • 60 giây (1 phút)</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-start" id="task-btn-4" data-task-id="4">Bắt đầu</button>
+        </div>
+      </div>
+
       <button id="completeBtn" type="button" class="btn btn-primary locked" aria-disabled="true">
         Hoàn thành để điểm danh
       </button>
@@ -769,7 +772,6 @@
       </p>
     </section>
 
-    <!-- Confirmation Screen (Shown after verification succeeds) -->
     <section id="successScreen" class="card success-screen" aria-label="Xác nhận điểm danh thành công">
       <div class="success-icon-wrap">✓</div>
       <div class="success-badge">Đã xác minh 4/4 nhiệm vụ</div>
@@ -782,20 +784,18 @@
       </button>
     </section>
 
-    <!-- Secondary Info & Utility Card -->
     <aside class="secondary-card" aria-label="Thông tin hỗ trợ">
       <div class="secondary-row">
-        <span>Mỗi nhiệm vụ sẽ tự động hoàn tất khi hết bộ đếm ngược.</span>
+        <span>Mỗi nhiệm vụ tự động hoàn tất khi hết thời gian đếm ngược.</span>
         <button id="openPopupBtn" type="button" class="link-btn">Mở pop-up YT</button>
       </div>
       <div class="secondary-row">
-        <span>Cần làm lại từ đầu để kiểm tra?</span>
+        <span>Muốn làm lại từ đầu để kiểm tra?</span>
         <button id="resetAllBtn" type="button" class="link-btn">Đặt lại</button>
       </div>
     </aside>
   </main>
 
-  <!-- Verification Loading Modal -->
   <div id="verifyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="verifyText">
     <div class="verify-modal">
       <div id="verifySpinner" class="spinner-ring"></div>
@@ -806,30 +806,4 @@
     </div>
   </div>
 
-  <!-- Draggable / Minimizable Mini YouTube Pop-up -->
-  <div id="ytPopup" class="yt-popup" role="dialog" aria-label="Mini YouTube Player">
-    <div id="ytPopupHeader" class="yt-popup-header" title="Kéo để di chuyển pop-up">
-      <div class="yt-popup-title-wrap">
-        <span class="yt-live-dot"></span>
-        <span class="yt-popup-title">Xem video 1 phút — YouTube</span>
-      </div>
-      <div class="yt-popup-controls">
-        <button id="ytMinBtn" type="button" class="yt-ctrl-btn" title="Thu nhỏ / Mở rộng" aria-label="Thu nhỏ hoặc mở rộng">
-          —
-        </button>
-        <button id="ytCloseBtn" type="button" class="yt-ctrl-btn" title="Đóng pop-up" aria-label="Đóng pop-up">
-          ✕
-        </button>
-      </div>
-    </div>
-    <div class="yt-player-wrap">
-      <iframe
-        id="ytIframe"
-        src="about:blank"
-        data-src="https://www.youtube.com/embed/0hiD0CWO334?rel=0&playsinline=1"
-        title="YouTube Video Player"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        allowfullscreen
-      ></iframe>
-    </div>
-   
+  <div id="ytPop
