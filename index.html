@@ -94,22 +94,23 @@
       justify-content: space-between;
       gap: 12px;
       color: #ffffff;
+      text-decoration: none;
       cursor: pointer;
       transition: transform 0.15s ease, filter 0.2s ease, opacity 0.2s ease;
       box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
       text-align: left;
     }
 
-    .task-btn:hover:not(:disabled) {
+    .task-btn:hover:not(.locked-click) {
       transform: translateY(-1px);
       filter: brightness(1.04);
     }
 
-    .task-btn:active:not(:disabled) {
+    .task-btn:active:not(.locked-click) {
       transform: scale(0.985);
     }
 
-    .task-btn:disabled {
+    .task-btn.locked-click {
       cursor: default;
     }
 
@@ -519,29 +520,50 @@
         </div>
 
         <div class="task-list">
-          <button type="button" class="task-btn" data-task="tiktok" onclick="startTask('tiktok')">
+          <a
+            href="https://www.tiktok.com/@tunanhnguyn2122"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="task-btn"
+            data-task="tiktok"
+            onclick="onLinkTaskClick('tiktok', event)"
+          >
             <span class="task-left">
               <span class="task-icon">🎵</span>
               <span class="task-info">
                 <span class="task-title">Follower TikTok</span>
-                <span class="task-sub">Nhấn bắt đầu &amp; đợi 30 giây</span>
+                <span class="task-sub">Mở link &amp; đợi 30 giây</span>
               </span>
             </span>
             <span class="task-status-pill" id="status-tiktok">Bắt đầu</span>
-          </button>
+          </a>
 
-          <button type="button" class="task-btn" data-task="discord" onclick="startTask('discord')">
+          <a
+            href="https://discord.gg/mRMXcD8mbc"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="task-btn"
+            data-task="discord"
+            onclick="onLinkTaskClick('discord', event)"
+          >
             <span class="task-left">
               <span class="task-icon">💬</span>
               <span class="task-info">
                 <span class="task-title">Vô server Discord</span>
-                <span class="task-sub">Nhấn bắt đầu &amp; đợi 30 giây</span>
+                <span class="task-sub">Mở link &amp; đợi 30 giây</span>
               </span>
             </span>
             <span class="task-status-pill" id="status-discord">Bắt đầu</span>
-          </button>
+          </a>
 
-          <button type="button" class="task-btn" data-task="backlink" onclick="startTask('backlink')">
+          <a
+            href="https://tuananhkey.lovable.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="task-btn"
+            data-task="backlink"
+            onclick="onLinkTaskClick('backlink', event)"
+          >
             <span class="task-left">
               <span class="task-icon">↩️</span>
               <span class="task-info">
@@ -550,9 +572,14 @@
               </span>
             </span>
             <span class="task-status-pill" id="status-backlink">Bắt đầu</span>
-          </button>
+          </a>
 
-          <button type="button" class="task-btn" data-task="youtube" onclick="startTask('youtube')">
+          <button
+            type="button"
+            class="task-btn"
+            data-task="youtube"
+            onclick="startYoutubeTask()"
+          >
             <span class="task-left">
               <span class="task-icon">📺</span>
               <span class="task-info">
@@ -682,24 +709,18 @@
       }, 2600);
     }
 
-    function startTask(taskKey) {
+    function beginCountdown(taskKey) {
       if (state.completed[taskKey] || state.running[taskKey]) return;
 
       const task = TASKS[taskKey];
       state.running[taskKey] = true;
 
-      if (taskKey === "youtube") {
-        openYtPopup(task.embedUrl, task.duration);
-        showToast("Đã mở mini pop-up YouTube. Hãy xem trong 60 giây!");
-      } else {
-        window.open(task.url, "_blank", "noopener,noreferrer");
-        showToast(`Đã mở ${task.label}. Đang đếm ngược ${task.duration} giây...`);
-      }
-
       let remaining = task.duration;
       const statusEl = document.getElementById(`status-${taskKey}`);
       const btnEl = document.querySelector(`.task-btn[data-task="${taskKey}"]`);
+      btnEl.classList.add("locked-click");
       statusEl.textContent = `${remaining}s`;
+
       if (taskKey === "youtube") {
         document.getElementById("ytCountdownLabel").textContent = `${remaining}s`;
       }
@@ -726,6 +747,35 @@
       }, 1000);
     }
 
+    function onLinkTaskClick(taskKey, event) {
+      if (state.completed[taskKey]) {
+        event.preventDefault();
+        showToast("Nhiệm vụ này đã hoàn thành rồi.");
+        return;
+      }
+
+      if (!state.running[taskKey]) {
+        beginCountdown(taskKey);
+        showToast(`Đang mở ${TASKS[taskKey].label} (${TASKS[taskKey].duration}s)...`);
+      }
+    }
+
+    function startYoutubeTask() {
+      const taskKey = "youtube";
+      if (state.completed[taskKey]) {
+        showToast("Bạn đã hoàn thành xem video 1 phút.");
+        return;
+      }
+
+      const task = TASKS[taskKey];
+      openYtPopup(task.embedUrl, task.duration);
+
+      if (!state.running[taskKey]) {
+        beginCountdown(taskKey);
+      }
+      showToast("Đã mở mini pop-up YouTube. Hãy xem trong 60 giây!");
+    }
+
     function updateProgress() {
       const total = Object.keys(TASKS).length;
       const doneCount = Object.values(state.completed).filter(Boolean).length;
@@ -733,32 +783,4 @@
 
       document.getElementById("progressText").textContent = `Tiến trình: ${doneCount}/${total}`;
       document.getElementById("progressPercent").textContent = `${percent}%`;
-      document.getElementById("progressFill").style.width = `${percent}%`;
-
-      const submitBtn = document.getElementById("submitBtn");
-      if (doneCount === total) {
-        submitBtn.classList.remove("locked");
-        submitBtn.classList.add("ready");
-        submitBtn.innerHTML = "✅ Hoàn thành để điểm danh";
-      } else {
-        submitBtn.classList.remove("ready");
-        submitBtn.classList.add("locked");
-        submitBtn.innerHTML = `🔒 Hoàn thành để điểm danh (${doneCount}/${total})`;
-      }
-    }
-
-    function handleCompleteAttendance() {
-      const doneCount = Object.values(state.completed).filter(Boolean).length;
-      const total = Object.keys(TASKS).length;
-
-      if (doneCount < total) {
-        showToast(`Bạn mới hoàn thành ${doneCount}/${total} nhiệm vụ!`);
-        return;
-      }
-
-      const overlay = document.getElementById("loadingOverlay");
-      const spinner = document.getElementById("loadingSpinner");
-      const loadingText = document.getElementById("loadingText");
-
-      spinner.className = "spinner";
-      spinner.text
+ 
