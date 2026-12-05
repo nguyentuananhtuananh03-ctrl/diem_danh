@@ -596,7 +596,7 @@
               <span class="task-icon">🎵</span>
               <span class="task-info">
                 <span class="task-title">Follower TikTok</span>
-                <span class="task-sub">Mở link &amp; đợi 30 giây</span>
+                <span class="task-sub">Mở link &amp; đợi 30 giây (dừng khi rời tab)</span>
               </span>
             </span>
             <span class="task-status-pill" id="status-tiktok">Bắt đầu</span>
@@ -614,7 +614,7 @@
               <span class="task-icon">💬</span>
               <span class="task-info">
                 <span class="task-title">Vô server Discord</span>
-                <span class="task-sub">Mở link &amp; đợi 30 giây</span>
+                <span class="task-sub">Mở link &amp; đợi 30 giây (dừng khi rời tab)</span>
               </span>
             </span>
             <span class="task-status-pill" id="status-discord">Bắt đầu</span>
@@ -671,7 +671,7 @@
 
         <div class="note-card">
           <strong>📌 Hướng dẫn &amp; bảo mật:</strong>
-          Hệ thống giám sát thời gian đếm ngược thực tế. Nếu phát hiện tua giờ hoặc can thiệp thời gian, nhiệm vụ sẽ tự đếm lại từ đầu.
+          Khi bạn chuyển sang tab khác hoặc thoát khỏi trình duyệt, bộ đếm sẽ tạm dừng và chỉ đếm tiếp khi bạn quay lại trang này.
         </div>
       </div>
 
@@ -730,7 +730,7 @@
       ></iframe>
     </div>
     <div class="yt-footer">
-      <span>Đang xem video...</span>
+      <span id="ytFooterStatus">Đang xem video...</span>
       <span id="ytCountdownLabel">60s</span>
     </div>
   </div>
@@ -779,29 +779,46 @@
         backlink: false,
         youtube: false
       },
-      endWallTime: {
+      paused: {
+        tiktok: false,
+        discord: false,
+        backlink: false,
+        youtube: false
+      },
+      remainingMs: {
+        tiktok: 0,
+        discord: 0,
+        backlink: 0,
+        youtube: 0
+      },
+      activeSegmentStartPerf: {
         tiktok: null,
         discord: null,
         backlink: null,
         youtube: null
       },
-      lastPerfCheck: {
+      activeSegmentStartWall: {
         tiktok: null,
         discord: null,
         backlink: null,
         youtube: null
       },
-      lastWallCheck: {
-        tiktok: null,
-        discord: null,
-        backlink: null,
-        youtube: null
+      accumulatedActiveMs: {
+        tiktok: 0,
+        discord: 0,
+        backlink: 0,
+        youtube: 0
       },
       timers: {},
       submitting: false
     };
 
     let toastTimeout = null;
+    let isPageActive = isCurrentlyActive();
+
+    function isCurrentlyActive() {
+      return !document.hidden && document.hasFocus();
+    }
 
     function getLocalDateKey(date = new Date()) {
       const y = date.getFullYear();
@@ -862,12 +879,17 @@
       }, 2800);
     }
 
-    function renderTaskCountdown(taskKey, remaining) {
+    function renderTaskCountdown(taskKey, remainingSec, isPaused = false) {
       const statusEl = document.getElementById(`status-${taskKey}`);
-      statusEl.textContent = `${remaining}s`;
+      statusEl.textContent = isPaused ? `Tạm dừng (${remainingSec}s)` : `${remainingSec}s`;
+
       if (taskKey === "youtube") {
         const ytLabel = document.getElementById("ytCountdownLabel");
-        if (ytLabel) ytLabel.textContent = `${remaining}s`;
+        const ytFooterStatus = document.getElementById("ytFooterStatus");
+        if (ytLabel) ytLabel.textContent = `${remainingSec}s`;
+        if (ytFooterStatus) {
+          ytFooterStatus.textContent = isPaused ? "Đã tạm dừng (quay lại tab để đếm tiếp)" : "Đang xem video...";
+        }
       }
     }
 
@@ -875,10 +897,12 @@
       clearInterval(state.timers[taskKey]);
       state.timers[taskKey] = null;
       state.running[taskKey] = false;
+      state.paused[taskKey] = false;
       state.completed[taskKey] = false;
-      state.endWallTime[taskKey] = null;
-      state.lastPerfCheck[taskKey] = null;
-      state.lastWallCheck[taskKey] = null;
+      state.remainingMs[taskKey] = 0;
+      state.activeSegmentStartPerf[taskKey] = null;
+      state.activeSegmentStartWall[taskKey] = null;
+      state.accumulatedActiveMs[taskKey] = 0;
 
       const statusEl = document.getElementById(`status-${taskKey}`);
       const btnEl = document.querySelector(`.task-btn[data-task="${taskKey}"]`);
@@ -890,11 +914,7 @@
 
     function finishTask(taskKey) {
       const expectedDurationMs = TASKS[taskKey].duration * 1000;
-      const elapsedWall = state.lastWallCheck[taskKey]
-        ? state.lastWallCheck[taskKey] - (state.endWallTime[taskKey] - expectedDurationMs)
-        : expectedDurationMs;
-
-      if (elapsedWall < expectedDurationMs - 800) {
+      if (state.accumulatedActiveMs[taskKey] < expectedDurationMs - 800) {
         punishTamper(taskKey, "Thời gian chưa đủ! Vui lòng đợi đủ giây.");
         return;
       }
@@ -902,9 +922,10 @@
       clearInterval(state.timers[taskKey]);
       state.timers[taskKey] = null;
       state.running[taskKey] = false;
-      state.endWallTime[taskKey] = null;
-      state.lastPerfCheck[taskKey] = null;
-      state.lastWallCheck[taskKey] = null;
+      state.paused[taskKey] = false;
+      state.remainingMs[taskKey] = 0;
+      state.activeSegmentStartPerf[taskKey] = null;
+      state.activeSegmentStartWall[taskKey] = null;
       state.completed[taskKey] = true;
 
       const statusEl = document.getElementById(`status-${taskKey}`);
@@ -915,35 +936,83 @@
 
       if (taskKey === "youtube") {
         const ytLabel = document.getElementById("ytCountdownLabel");
+        const ytFooterStatus = document.getElementById("ytFooterStatus");
         if (ytLabel) ytLabel.textContent = "Xong ✓";
+        if (ytFooterStatus) ytFooterStatus.textContent = "Đã hoàn thành 1 phút";
       }
 
       updateProgress();
       showToast(`Hoàn thành nhiệm vụ: ${TASKS[taskKey].label}!`);
     }
 
-    function tickTask(taskKey) {
-      if (!state.running[taskKey] || !state.endWallTime[taskKey]) return;
-
-      const nowWall = Date.now();
-      const nowPerf = performance.now();
-
-      if (state.lastPerfCheck[taskKey] !== null && state.lastWallCheck[taskKey] !== null) {
-        const perfDelta = nowPerf - state.lastPerfCheck[taskKey];
-        const wallDelta = nowWall - state.lastWallCheck[taskKey];
-
-        if (wallDelta < -500 || (perfDelta > 0 && wallDelta - perfDelta > 4500)) {
-          punishTamper(taskKey, "Phát hiện tua thời gian! Đã đặt lại bộ đếm nhiệm vụ.");
-          return;
-        }
+    function flushActiveSegment(taskKey) {
+      if (!state.running[taskKey] || state.paused[taskKey] || state.activeSegmentStartPerf[taskKey] === null) {
+        return;
       }
 
-      state.lastPerfCheck[taskKey] = nowPerf;
-      state.lastWallCheck[taskKey] = nowWall;
+      const nowPerf = performance.now();
+      const nowWall = Date.now();
+      const perfElapsed = nowPerf - state.activeSegmentStartPerf[taskKey];
+      const wallElapsed = nowWall - state.activeSegmentStartWall[taskKey];
 
-      const remaining = Math.ceil((state.endWallTime[taskKey] - nowWall) / 1000);
-      if (remaining > 0) {
-        renderTaskCountdown(taskKey, remaining);
+      if (wallElapsed < -500 || (perfElapsed > 0 && wallElapsed - perfElapsed > 4500)) {
+        punishTamper(taskKey, "Phát hiện tua thời gian! Đã đặt lại bộ đếm nhiệm vụ.");
+        return;
+      }
+
+      const validDelta = Math.max(0, Math.min(perfElapsed, wallElapsed + 300));
+      state.accumulatedActiveMs[taskKey] += validDelta;
+      state.remainingMs[taskKey] = Math.max(0, state.remainingMs[taskKey] - validDelta);
+      state.activeSegmentStartPerf[taskKey] = nowPerf;
+      state.activeSegmentStartWall[taskKey] = nowWall;
+    }
+
+    function pauseTask(taskKey) {
+      if (!state.running[taskKey] || state.completed[taskKey] || state.paused[taskKey]) return;
+      flushActiveSegment(taskKey);
+      if (!state.running[taskKey]) return;
+
+      clearInterval(state.timers[taskKey]);
+      state.timers[taskKey] = null;
+      state.paused[taskKey] = true;
+      state.activeSegmentStartPerf[taskKey] = null;
+      state.activeSegmentStartWall[taskKey] = null;
+
+      const remainingSec = Math.max(1, Math.ceil(state.remainingMs[taskKey] / 1000));
+      renderTaskCountdown(taskKey, remainingSec, true);
+    }
+
+    function resumeTask(taskKey) {
+      if (!state.running[taskKey] || state.completed[taskKey]) return;
+      if (state.remainingMs[taskKey] <= 0) {
+        finishTask(taskKey);
+        return;
+      }
+
+      state.paused[taskKey] = false;
+      state.activeSegmentStartPerf[taskKey] = performance.now();
+      state.activeSegmentStartWall[taskKey] = Date.now();
+
+      const remainingSec = Math.max(1, Math.ceil(state.remainingMs[taskKey] / 1000));
+      renderTaskCountdown(taskKey, remainingSec, false);
+
+      clearInterval(state.timers[taskKey]);
+      state.timers[taskKey] = setInterval(() => tickTask(taskKey), 250);
+    }
+
+    function tickTask(taskKey) {
+      if (!state.running[taskKey] || state.paused[taskKey] || state.completed[taskKey]) return;
+      if (!isCurrentlyActive()) {
+        pauseTask(taskKey);
+        return;
+      }
+
+      flushActiveSegment(taskKey);
+      if (!state.running[taskKey]) return;
+
+      if (state.remainingMs[taskKey] > 0) {
+        const remainingSec = Math.max(1, Math.ceil(state.remainingMs[taskKey] / 1000));
+        renderTaskCountdown(taskKey, remainingSec, false);
       } else {
         finishTask(taskKey);
       }
@@ -953,27 +1022,54 @@
       if (state.completed[taskKey] || state.running[taskKey]) return;
 
       const task = TASKS[taskKey];
-      const nowWall = Date.now();
-      const nowPerf = performance.now();
-
       state.running[taskKey] = true;
-      state.endWallTime[taskKey] = nowWall + task.duration * 1000;
-      state.lastWallCheck[taskKey] = nowWall;
-      state.lastPerfCheck[taskKey] = nowPerf;
+      state.paused[taskKey] = false;
+      state.remainingMs[taskKey] = task.duration * 1000;
+      state.accumulatedActiveMs[taskKey] = 0;
 
       const btnEl = document.querySelector(`.task-btn[data-task="${taskKey}"]`);
       btnEl.classList.add("locked-click");
 
-      clearInterval(state.timers[taskKey]);
-      tickTask(taskKey);
-      state.timers[taskKey] = setInterval(() => tickTask(taskKey), 250);
+      if (isCurrentlyActive()) {
+        state.activeSegmentStartPerf[taskKey] = performance.now();
+        state.activeSegmentStartWall[taskKey] = Date.now();
+        renderTaskCountdown(taskKey, task.duration, false);
+        clearInterval(state.timers[taskKey]);
+        state.timers[taskKey] = setInterval(() => tickTask(taskKey), 250);
+      } else {
+        state.paused[taskKey] = true;
+        renderTaskCountdown(taskKey, task.duration, true);
+      }
     }
 
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) {
-        Object.keys(TASKS).forEach((key) => tickTask(key));
+    function handleActivityStateChange() {
+      const nowActive = isCurrentlyActive();
+      if (nowActive === isPageActive) return;
+      isPageActive = nowActive;
+
+      if (!nowActive) {
+        Object.keys(TASKS).forEach((key) => {
+          if (state.running[key] && !state.completed[key]) {
+            pauseTask(key);
+          }
+        });
+      } else {
+        let resumedAny = false;
+        Object.keys(TASKS).forEach((key) => {
+          if (state.running[key] && !state.completed[key] && state.paused[key]) {
+            resumeTask(key);
+            resumedAny = true;
+          }
+        });
+        if (resumedAny) {
+          showToast("Đã quay lại trang — tiếp tục đếm thời gian!");
+        }
       }
-    });
+    }
+
+    document.addEventListener("visibilitychange", handleActivityStateChange);
+    window.addEventListener("blur", handleActivityStateChange);
+    window.addEventListener("focus", handleActivityStateChange);
 
     function onLinkTaskClick(taskKey, event) {
       const anchor = event.currentTarget;
@@ -1011,7 +1107,7 @@
 
     function getVerifiedDoneCount() {
       return Object.keys(TASKS).filter(
-        (key) => state.completed[key] === true && state.running[key] === false && state.endWallTime[key] === null
+        (key) => state.completed[key] === true && state.running[key] === false && state.remainingMs[key] === 0
       ).length;
     }
 
@@ -1107,9 +1203,11 @@
         state.timers[key] = null;
         state.completed[key] = false;
         state.running[key] = false;
-        state.endWallTime[key] = null;
-        state.lastPerfCheck[key] = null;
-        state.lastWallCheck[key] = null;
+        state.paused[key] = false;
+        state.remainingMs[key] = 0;
+        state.activeSegmentStartPerf[key] = null;
+        state.activeSegmentStartWall[key] = null;
+        state.accumulatedActiveMs[key] = 0;
         document.getElementById(`status-${key}`).textContent = "Bắt đầu";
         const btnEl = document.querySelector(`.task-btn[data-task="${key}"]`);
         btnEl.classList.remove("completed", "locked-click");
@@ -1131,7 +1229,10 @@
       popup.style.bottom = "16px";
       iframe.src = embedUrl;
       if (!state.completed.youtube) {
-        document.getElementById("ytCountdownLabel").textContent = `${seconds}s`;
+        const currentSec = state.running.youtube && state.remainingMs.youtube > 0
+          ? Math.max(1, Math.ceil(state.remainingMs.youtube / 1000))
+          : seconds;
+        document.getElementById("ytCountdownLabel").textContent = `${currentSec}s`;
       }
       popup.classList.add("active");
     }
